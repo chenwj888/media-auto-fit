@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "媒体自适应缩放",
+  "version": "1.4.0",
+  "description": "网页图片、视频自适应窗口；右下角双列彩色箭头一键跳到边界，Alt 拖动可移位；指定网址打开自动滚到底。",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "媒体自适应缩放",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_about_blank": false
+    }
+  ]
+}

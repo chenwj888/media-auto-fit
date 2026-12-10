@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+  <title>媒体自适应缩放</title>
+</head>
+<body>
+  <header class="head">
+    <img class="logo" src="icons/icon48.png" alt="">
+    <div>
+      <h1>媒体自适应缩放</h1>
+      <p>图片 / 视频适应窗口 · 指定页面自动滚到底</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <div class="row-text">
+        <span class="title">启用</span>
+        <span class="desc" id="statusText">当前标签页</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="enabled">
+        <i></i>
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row-head">
+      <span class="title">最大尺寸</span>
+      <span class="value" id="scaleVal">95%</span>
+    </div>
+    <input type="range" id="scale" min="50" max="100" step="5">
+    <div class="scale-marks"><span>50%</span><span>窗口大小</span><span>100%</span></div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div class="row-text">
+        <span class="title">处理 CSS 背景图</span>
+        <span class="desc">把背景图改为完整显示（可能变慢）</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="background">
+        <i></i>
+      </label>
+    </div>
+    <div class="divider"></div>
+    <div class="row">
+      <div class="row-text">
+        <span class="title">双击放大预览</span>
+        <span class="desc">双击图片或视频，全窗口查看</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="dblclick">
+        <i></i>
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div class="row-text">
+        <span class="title">自动滚到底部</span>
+        <span class="desc" id="asDesc">加载中…</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="asEnabled">
+        <i></i>
+      </label>
+    </div>
+    <div class="divider"></div>
+    <div class="btn-row">
+      <button id="addSite" class="btn-line">加入当前网站</button>
+      <button id="openOptions" class="btn-line">规则设置</button>
+    </div>
+    <button id="scrollNow" class="btn-link">立即把当前页滚到底部</button>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div class="row-text">
+        <span class="title">边缘滚动箭头</span>
+        <span class="desc" id="edgeDesc">右下角竖排 3 个 + 左侧 1 个</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="edgeEnabled">
+        <i></i>
+      </label>
+    </div>
+    <div class="divider"></div>
+    <div class="btn-row">
+      <button id="edgeShow" class="btn-line">在当前页显示</button>
+      <button id="edgeHide" class="btn-line">移除箭头</button>
+    </div>
+    <button id="edgeStyle" class="btn-link">颜色与透明度设置</button>
+  </section>
+
+  <footer class="foot">
+    <button id="reset" class="btn-ghost">恢复默认</button>
+    <span class="tip" id="tip">设置自动保存，刷新页面后同样生效</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

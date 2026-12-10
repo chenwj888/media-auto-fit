@@ -103,6 +103,7 @@ media-auto-fit/
 │  ├─ demo/                   本地测试页（缩放、无限滚动、按钮预览）
 │  └─ tools/make-icons.ps1    图标生成脚本
 ├─ releases/                  各版本安装包 zip
+├─ versions/                  历史版本源码（v1.0.0–v1.5.0，可直接加载对应目录）
 ├─ docs/
 │  ├─ screenshots/            界面截图
 │  └─ release-notes/          每个版本的发版说明（对应 GitHub Release 正文）
@@ -121,6 +122,8 @@ media-auto-fit/
 | v1.2.0 | 四边彩色箭头，点击平滑滚到边界 |
 | v1.1.0 | 指定网址自动滚到底（规则匹配、后台执行） |
 | v1.0.0 | 首个版本：尺寸约束、比例调节、背景图开关、双击预览 |
+
+每个版本的完整源码都留在 ersions/vX.Y.Z/，可以直接加载对应目录复现当时的行为。
 
 ## 许可
 

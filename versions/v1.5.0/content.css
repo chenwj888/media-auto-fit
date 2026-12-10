@@ -1,0 +1,208 @@
+/* 媒体自适应缩放 —— 页面内样式
+   只约束 img / video 的最大尺寸，不改变字号与文字排版 */
+
+html.maf-on img,
+html.maf-on video {
+  max-width: var(--maf-max-w, 95vw) !important;
+  max-height: var(--maf-max-h, 95vh) !important;
+}
+
+/* 全屏播放时不做限制 */
+html.maf-on video:fullscreen,
+html.maf-on img:fullscreen,
+html.maf-on :fullscreen img,
+html.maf-on :fullscreen video {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* 被标记为“忽略”的媒体（如小图标、头像、验证码） */
+html.maf-on img[data-maf-ignore],
+html.maf-on video[data-maf-ignore] {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* CSS 背景图：仅在开启该选项时生效 */
+html.maf-on.maf-bg [data-maf-bg] {
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+}
+
+/* ---------- 双击放大预览层 ---------- */
+.maf-viewer {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(8, 10, 16, 0.9) !important;
+  cursor: zoom-out !important;
+  animation: maf-fade 0.16s ease-out !important;
+}
+
+@keyframes maf-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.maf-viewer .maf-viewer-media {
+  max-width: 96vw !important;
+  max-height: 92vh !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 6px !important;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55) !important;
+  background: #000 !important;
+}
+
+.maf-viewer .maf-viewer-hint {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 18px !important;
+  text-align: center !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  font: 13px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif !important;
+  cursor: zoom-out !important;
+  pointer-events: auto !important;
+}
+
+/* ---------- 四边箭头按钮 ---------- */
+.maf-edge {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  pointer-events: none !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  transform: none !important;
+}
+
+.maf-edge .maf-edge-btn {
+  position: absolute !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: var(--maf-edge-op, 0.7) !important;
+  background-color: #2f6bff !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.08)) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.28) !important;
+  transition: opacity 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  outline: none !important;
+  text-indent: 0 !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+
+.maf-edge .maf-edge-btn:hover {
+  opacity: 1 !important;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.4) !important;
+}
+
+.maf-edge .maf-edge-btn:active {
+  transform: scale(0.92) !important;
+}
+
+.maf-edge .maf-edge-btn svg {
+  width: 22px !important;
+  height: 22px !important;
+  display: block !important;
+  fill: none !important;
+  stroke: #fff !important;
+  stroke-width: 2.6 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  pointer-events: none !important;
+}
+
+/* 位置：默认集中在右下角，摆成十字——上 / 下同一条竖轴，左 / 右同一条横轴，整体居中 */
+.maf-edge .maf-edge-up {
+  right: var(--maf-edge-up-x, 68px) !important;
+  bottom: var(--maf-edge-up-y, 120px) !important;
+  top: auto !important;
+  left: auto !important;
+  background-color: var(--maf-edge-up, #2f6bff) !important;
+}
+
+.maf-edge .maf-edge-down {
+  right: var(--maf-edge-down-x, 68px) !important;
+  bottom: var(--maf-edge-down-y, 16px) !important;
+  top: auto !important;
+  left: auto !important;
+  background-color: var(--maf-edge-down, #f59e0b) !important;
+}
+
+.maf-edge .maf-edge-right {
+  right: var(--maf-edge-right-x, 16px) !important;
+  bottom: var(--maf-edge-right-y, 68px) !important;
+  top: auto !important;
+  left: auto !important;
+  background-color: var(--maf-edge-right, #10b981) !important;
+}
+
+.maf-edge .maf-edge-left {
+  right: var(--maf-edge-left-x, 120px) !important;
+  bottom: var(--maf-edge-left-y, 68px) !important;
+  top: auto !important;
+  left: auto !important;
+  background-color: var(--maf-edge-left, #a855f7) !important;
+}
+
+/* 箭头朝向：基础图形指向右侧 */
+.maf-edge .maf-edge-up svg { transform: rotate(-90deg) !important; }
+.maf-edge .maf-edge-down svg { transform: rotate(90deg) !important; }
+.maf-edge .maf-edge-left svg { transform: rotate(180deg) !important; }
+.maf-edge .maf-edge-right svg { transform: rotate(0deg) !important; }
+
+/* 按住 Alt 时可拖动：给个抓取光标和拖动中的状态 */
+.maf-edge.maf-alt .maf-edge-btn { cursor: grab !important; }
+.maf-edge .maf-edge-btn.maf-dragging {
+  cursor: grabbing !important;
+  opacity: 1 !important;
+  transform: scale(1.08) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.45) !important;
+  transition: none !important;
+}
+
+@media (max-width: 720px) {
+  .maf-edge .maf-edge-btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .maf-edge .maf-edge-up {
+    right: var(--maf-edge-up-x, 58px) !important;
+    bottom: var(--maf-edge-up-y, 102px) !important;
+  }
+  .maf-edge .maf-edge-down {
+    right: var(--maf-edge-down-x, 58px) !important;
+    bottom: var(--maf-edge-down-y, 14px) !important;
+  }
+  .maf-edge .maf-edge-left {
+    right: var(--maf-edge-left-x, 102px) !important;
+    bottom: var(--maf-edge-left-y, 58px) !important;
+  }
+  .maf-edge .maf-edge-right {
+    right: var(--maf-edge-right-x, 14px) !important;
+    bottom: var(--maf-edge-right-y, 58px) !important;
+  }
+  .maf-edge .maf-edge-btn svg { width: 19px !important; height: 19px !important; }
+}

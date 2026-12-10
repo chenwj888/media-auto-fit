@@ -73,11 +73,12 @@ cd "D:\AiTool\dobao\my softwave\github\media-auto-fit"
 | `docs/release-notes/vX.Y.Z.md` | 每个版本的发版说明，直接当 Release 正文用 |
 | `docs/screenshots/` | 界面截图 |
 | `releases/media-auto-fit-vX.Y.Z.zip` | 各版本安装包，也作为 Release 附件 |
+| `versions/vX.Y.Z/` | 历史版本源码（v1.0.0–v1.5.0） |
 | `publish.ps1` | 自动发布脚本 |
 
 ## 关于 tag
 
-用方式 A 时，7 个 tag 都指向同一个提交（仓库里只保存了 v1.6.0 的源码），tag 的作用是标记发版时间和挂附件，不是源码快照。想保留每个版本的源码，可以把 `D:\AiTool\dobao\my softwave\media-autofit-v1.0.0` 等目录也放进仓库（例如 `versions/v1.0.0/`），需要的话我可以补。
+仓库里 `src/` 是当前版本（v1.6.0）的源码，`versions/vX.Y.Z/` 保留 v1.0.0–v1.5.0 的历史源码快照，可以直接加载对应目录复现当时的行为。7 个 tag 指向同一个提交，作用是标记发版时间并挂附件。
 
 ## 发布后建议
 
