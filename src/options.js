@@ -1,6 +1,9 @@
-/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.8.0 */
+/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.10.0 */
 
 const AS_DEFAULTS = { asEnabled: true, asRules: [] };
+
+const EDGE_MARGIN = 16;   // 与右下角的距离
+const EDGE_GAP = 10;      // 按钮之间的间隙
 
 const DEFAULT_COLORS = {
   up: '#2f6bff',
@@ -27,9 +30,37 @@ const EDGE_DEFAULTS = {
   edgeOnAll: true,
   edgeOpacity: 0.7,
   edgeSize: 42,
+  edgeSnap: true,
   edgeColors: DEFAULT_COLORS,
+  edgePos: {},
+  edgePreset: null,
   edgeShow: DEFAULT_SHOW
 };
+
+/* 默认布局：右下角 3 列网格（col 1 = 最左列，row 1 = 最下一排）
+   上      → 右上
+   左 右 下  → 中间一排，从左到右
+   缩小 放大 立即到底 → 最下一排，从左到右 */
+function cell(col, row, size) {
+  const u = size + EDGE_GAP;
+  return {
+    right: EDGE_MARGIN + (3 - col) * u,
+    bottom: EDGE_MARGIN + (row - 1) * u
+  };
+}
+
+function sizeDefaults(size) {
+  const s = Number(size) || 42;
+  return {
+    up: cell(3, 3, s),
+    left: cell(1, 2, s),
+    right: cell(2, 2, s),
+    down: cell(3, 2, s),
+    zoomOut: cell(1, 1, s),
+    zoomIn: cell(2, 1, s),
+    jump: cell(3, 1, s)
+  };
+}
 
 const el = {
   asEnabled: document.getElementById('asEnabled'),
@@ -44,6 +75,8 @@ const el = {
   colorZoomOut: document.getElementById('colorZoomOut'),
   edgeSize: document.getElementById('edgeSize'),
   sizeVal: document.getElementById('sizeVal'),
+  edgeSnap: document.getElementById('edgeSnap'),
+  savePreset: document.getElementById('savePreset'),
   edgeOpacity: document.getElementById('edgeOpacity'),
   opVal: document.getElementById('opVal'),
   resetColors: document.getElementById('resetColors'),
@@ -72,8 +105,10 @@ let state = {
   edgeOnAll: true,
   edgeOpacity: 0.7,
   edgeSize: 42,
+  edgeSnap: true,
   edgeColors: Object.assign({}, DEFAULT_COLORS),
   edgePos: {},
+  edgePreset: null,
   edgeShow: Object.assign({}, DEFAULT_SHOW)
 };
 
@@ -88,11 +123,15 @@ async function load() {
   state.edgeOpacity = typeof stored.edgeOpacity === 'number' ? stored.edgeOpacity : 0.7;
   state.edgeColors = Object.assign({}, DEFAULT_COLORS, stored.edgeColors || {});
   state.edgeSize = typeof stored.edgeSize === 'number' ? stored.edgeSize : 42;
+  state.edgeSnap = stored.edgeSnap !== false;
   state.edgePos = Object.assign({}, stored.edgePos || {});
+  state.edgePreset = stored.edgePreset && typeof stored.edgePreset === 'object' ? stored.edgePreset : null;
   state.edgeShow = Object.assign({}, DEFAULT_SHOW, stored.edgeShow || {});
   render();
 }
 
+/* 外观类设置统一写回；位置(edgePos)与自定义默认(edgePreset)只由专用按钮写，
+   避免这个页面照着自己内存里的旧值把它们覆盖掉（这就是“刷新后位置回默认”的元凶） */
 function persist() {
   chrome.storage.sync.set({
     asEnabled: state.asEnabled,
@@ -101,8 +140,8 @@ function persist() {
     edgeOnAll: state.edgeOnAll,
     edgeOpacity: state.edgeOpacity,
     edgeSize: state.edgeSize,
+    edgeSnap: state.edgeSnap,
     edgeColors: state.edgeColors,
-    edgePos: state.edgePos,
     edgeShow: state.edgeShow
   });
 }
@@ -157,6 +196,8 @@ function render() {
 
   el.edgeSize.value = state.edgeSize;
   paintSize();
+
+  el.edgeSnap.checked = state.edgeSnap !== false;
 
   el.edgeOpacity.value = Math.round(state.edgeOpacity * 100);
   paintRange();
@@ -294,19 +335,74 @@ el.edgeOpacity.addEventListener('input', () => {
   persist();
 });
 
+el.edgeSnap.addEventListener('change', () => {
+  state.edgeSnap = el.edgeSnap.checked;
+  persist();
+  message(state.edgeSnap ? '拖动后会自动对齐网格' : '拖动后停在放手的位置', true);
+});
+
+/* 把「现在网页上的样子」存成自己的默认：位置 + 大小 + 颜色 + 透明度 + 显隐 */
+el.savePreset.addEventListener('click', () => {
+  const size = Number(state.edgeSize) || 42;
+  const pos = sizeDefaults(size);
+
+  // 已有自定义默认且尺寸一致 → 以它为基础
+  const old = state.edgePreset;
+  if (old && old.pos && Number(old.size) === size) {
+    Object.keys(pos).forEach((k) => {
+      const p = old.pos[k];
+      if (p && isFinite(p.right) && isFinite(p.bottom)) pos[k] = { right: p.right, bottom: p.bottom };
+    });
+  }
+  // 再叠加手工拖动过的按钮位置
+  Object.keys(state.edgePos || {}).forEach((k) => {
+    const p = state.edgePos[k];
+    if (p && isFinite(p.right) && isFinite(p.bottom)) pos[k] = { right: p.right, bottom: p.bottom };
+  });
+
+  const preset = {
+    pos,
+    size,
+    colors: Object.assign({}, state.edgeColors),
+    opacity: Number(state.edgeOpacity) || 0.7,
+    show: Object.assign({}, state.edgeShow),
+    snap: state.edgeSnap !== false,
+    savedAt: Date.now()
+  };
+
+  state.edgePreset = preset;
+  state.edgePos = {};            // 已并入默认，清掉逐按钮的临时记录，之后统一按默认走
+  chrome.storage.sync.set({ edgePreset: preset, edgePos: {} });
+  message('已保存为你的默认设置（位置 / 大小 / 颜色 / 透明度 / 显隐），刷新网页生效', true);
+});
+
 el.resetColors.addEventListener('click', () => {
+  const p = state.edgePreset;
+  if (p) {
+    state.edgeColors = Object.assign({}, DEFAULT_COLORS, p.colors || {});
+    state.edgeOpacity = typeof p.opacity === 'number' ? p.opacity : 0.7;
+    state.edgeSize = typeof p.size === 'number' ? p.size : 42;
+    state.edgeShow = Object.assign({}, DEFAULT_SHOW, p.show || {});
+    state.edgeSnap = p.snap !== false;
+    persist();
+    render();
+    message('已还原到你保存的默认外观', true);
+    return;
+  }
   state.edgeColors = Object.assign({}, DEFAULT_COLORS);
   state.edgeOpacity = 0.7;
   state.edgeSize = 42;
+  state.edgeShow = Object.assign({}, DEFAULT_SHOW);
+  state.edgeSnap = true;
   persist();
   render();
-  message('已恢复默认颜色、大小与透明度', true);
+  message('已恢复出厂外观（颜色、大小、透明度、显隐）', true);
 });
 
 el.resetPos.addEventListener('click', () => {
-  state.edgePos = {};          // 清空拖动记录，回到按当前按钮大小算出的默认布局
-  persist();
-  message('按钮已回到右下角默认位置', true);
+  state.edgePos = {};            // 清空拖动记录，回到「自定义默认」或内置网格
+  chrome.storage.sync.set({ edgePos: {} });
+  message(state.edgePreset ? '按钮已回到你保存的默认位置' : '按钮已回到右下角默认网格', true);
 });
 
 /* 按钮显隐 */

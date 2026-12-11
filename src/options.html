@@ -33,7 +33,7 @@
       <div class="panel-row" style="margin-bottom:16px">
         <div>
           <div class="label">显示边缘箭头</div>
-          <div class="hint">右下角十字排布：上下左右各一个 70% 透明度的彩色箭头，中间一颗「⇊」一键直达最底部</div>
+          <div class="hint">右下角 3 列网格：上 / 左右下 / −＋⇊ 各一枚 70% 透明度的彩色按钮，点一下滚到对应边界</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="edgeEnabled">
@@ -87,7 +87,7 @@
       <div class="panel-row" style="margin-top:18px">
         <div>
           <div class="label">按钮大小</div>
-          <div class="hint">默认 42px；调大更好点，调小更不挡内容。改完十字会自动重新对齐</div>
+          <div class="hint">默认 42px；调大更好点，调小更不挡内容。改完按钮会自动重新对齐网格</div>
         </div>
         <div class="range-box">
           <input type="range" id="edgeSize" min="28" max="64" step="2">
@@ -104,12 +104,23 @@
           <span class="range-val" id="opVal">70%</span>
         </div>
       </div>
+      <div class="panel-row" style="margin-top:14px">
+        <div>
+          <div class="label">拖动后自动对齐网格</div>
+          <div class="hint">按住 Alt 拖完松手，按钮自动吸附到网格线上和邻居对齐；关掉就停在你放手的位置</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="edgeSnap">
+          <i></i>
+        </label>
+      </div>
       <div class="panel-foot">
         <div class="foot-btns">
+          <button id="savePreset" class="btn-primary btn-small">保存当前为默认</button>
           <button id="resetColors" class="btn-ghost">恢复默认外观</button>
-          <button id="resetPos" class="btn-ghost">重置箭头位置</button>
+          <button id="resetPos" class="btn-ghost">重置按钮位置</button>
         </div>
-        <span class="hint">默认在右下角摆成十字（上下同竖轴、左右同横轴、中间一颗「立即到底」）。在网页上按住 <code>Alt</code> 拖动可单独移位，松手即记住。</span>
+        <span class="hint">「保存当前为默认」把此刻的位置、大小、颜色、透明度、显隐一起存成你的默认值；没存过就用内置的右下角 3×3 网格。按住 <code>Alt</code> 拖动可单独移位，松手即记住，刷新页面也不会丢。</span>
       </div>
     </section>
 

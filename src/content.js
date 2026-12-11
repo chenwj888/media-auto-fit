@@ -1,9 +1,9 @@
-/* 媒体自适应缩放 —— 页面内脚本  v1.9.0
+/* 媒体自适应缩放 —— 页面内脚本  v1.10.0
  * 1) 把页面中的 <img> / <video> 限制在窗口大小内（等比），不改字号、不改文字排版。
  * 2) 命中「页面规则」的页面：加载后自动滚到底部（后台标签页同样执行）。
  * 3) 右下角彩色按钮：四向滚到边界、⇊ 一键到底、+ / − 直接调媒体尺寸。
- * 4) 每个按钮都能在设置页单独隐藏，按钮大小也能调；双击图片/视频可看大图。
- * v1.9.0：默认按钮位置改为右下角 3×3 网格（. . ↑ / ← ↓ → / − ⇊ ＋）。
+ * 4) 每个按钮都能单独隐藏，大小可调；Alt 拖动后自动对齐网格并记住位置。
+ * v1.10.0：默认布局按新图重排；拖动自动吸附；位置改为可靠持久化；新增「保存当前设置为默认」。
  */
 (() => {
   'use strict';
@@ -28,12 +28,15 @@
     edgeOnAll: true,    // 默认所有网页都显示（自动滚动仍只对规则页生效）
     edgeOpacity: 0.7,   // 箭头透明度
     edgeSize: 42,       // 按钮直径（px），28~64
+    edgeSnap: true,     // Alt 拖动松手后自动吸附到网格
+    edgePos: {},        // 拖动过的按钮位置（未拖动的不写，走默认布局）
+    edgePreset: null,   // 「保存当前设置为默认」存下的自定义默认值
     edgeColors: {       // 每个按钮各自颜色
       up: '#2f6bff',
       down: '#f59e0b',
       left: '#a855f7',
       right: '#10b981',
-      jump: '#f43f5e',   // 中间那颗：一键直达最底部
+      jump: '#f43f5e',   // 一键直达最底部
       zoomIn: '#06b6d4', // 放大媒体
       zoomOut: '#64748b' // 缩小媒体
     },
@@ -49,28 +52,29 @@
   };
 
   const EDGE_GAP = 10;   // 按钮之间固定留 10px 空隙
+  const EDGE_MARGIN = 16; // 离屏幕右 / 下边缘的距离
 
-  /* 默认布局由按钮直径算出来：右下角 3×3 网格，空格不占位
-   *   .    .    ↑
-   *   ←    ↓    →
-   *   −    ⇊    ＋
-   * 记法：col 从右往左（1=最右），row 从下往上（1=最底）
+  /* 默认布局由按钮直径算出来：右下角 3×3 网格
+   *   ·    ·    ↑      右上 = 回顶部
+   *   ←    →    ↓      中排 = 到最左 / 到最右 / 到最底
+   *   −    ＋   ⇊      下排 = 缩小 / 放大 / 立即到底
+   * 记法：col 1=最左，col 3=最右；row 1=最下，row 3=最上
    */
   function sizeDefaults(size) {
     const s = Math.min(64, Math.max(28, Number(size) || 42));
     const u = s + EDGE_GAP;                  // 一格 = 直径 + 间隙
     const cell = (col, row) => ({
-      right: 16 + (3 - col) * u,           // col 1 = 最左，col 3 = 最右
-      bottom: 16 + (row - 1) * u
+      right: EDGE_MARGIN + (3 - col) * u,
+      bottom: EDGE_MARGIN + (row - 1) * u
     });
     return {
       up: cell(3, 3),        // 右上
       left: cell(1, 2),      // 中左
-      down: cell(2, 2),      // 正中
-      right: cell(3, 2),     // 中右
+      right: cell(2, 2),     // 中中
+      down: cell(3, 2),      // 中右
       zoomOut: cell(1, 1),   // 左下
-      jump: cell(2, 1),      // 中下
-      zoomIn: cell(3, 1)     // 右下
+      zoomIn: cell(2, 1),    // 中下
+      jump: cell(3, 1)       // 右下
     };
   }
 
@@ -600,10 +604,42 @@
   let edgeCfg = {
     edgeOpacity: EDGE_DEFAULTS.edgeOpacity,
     edgeSize: EDGE_DEFAULTS.edgeSize,
+    edgeSnap: EDGE_DEFAULTS.edgeSnap,
     edgeColors: Object.assign({}, EDGE_DEFAULTS.edgeColors),
-    edgePos: {},                        // 只在用户 Alt 拖动后才有值，其余走默认布局
+    edgePos: {},                         // 只在用户 Alt 拖动后才有值
+    edgePreset: null,                    // 用户“保存为默认”的自定义布局
     edgeShow: Object.assign({}, EDGE_DEFAULTS.edgeShow)
   };
+
+  const clampSize = (v) => Math.min(64, Math.max(28, Number(v) || EDGE_DEFAULTS.edgeSize));
+
+  /* 某个方向的基准位置：用户拖动过就用拖动的，否则用「自定义默认」或内置网格 */
+  function basePositions() {
+    const size = clampSize(edgeCfg.edgeSize);
+    const out = sizeDefaults(size);
+    const preset = edgeCfg.edgePreset;
+    if (preset && preset.pos && clampSize(preset.size) === size) {
+      EDGE_DIRS.forEach((item) => {
+        const p = preset.pos[item[0]];
+        if (p && isFinite(p.right) && isFinite(p.bottom)) out[item[0]] = { right: p.right, bottom: p.bottom };
+      });
+    }
+    return out;
+  }
+
+  /* 把落点吸附到「16px 边距 + 直径 + 10px 间隙」这套网格上，保证和其他按钮对齐 */
+  function snapToGrid(right, bottom, size) {
+    const s = clampSize(size);
+    const u = s + EDGE_GAP;
+    const maxRight = Math.max(EDGE_MARGIN, window.innerWidth - s - 8);
+    const maxBottom = Math.max(EDGE_MARGIN, window.innerHeight - s - 8);
+    const col = Math.round((Math.min(right, maxRight) - EDGE_MARGIN) / u);
+    const row = Math.round((Math.min(bottom, maxBottom) - EDGE_MARGIN) / u);
+    return {
+      right: Math.round(Math.min(EDGE_MARGIN + Math.max(0, col) * u, maxRight)),
+      bottom: Math.round(Math.min(EDGE_MARGIN + Math.max(0, row) * u, maxBottom))
+    };
+  }
 
   /* 这个按钮该不该显示（没存过的方向默认显示） */
   function isShown(dir) {
@@ -616,14 +652,16 @@
     if (st) {
       if (st.edgeOpacity !== undefined) edgeCfg.edgeOpacity = st.edgeOpacity;
       if (st.edgeSize !== undefined) edgeCfg.edgeSize = st.edgeSize;
+      if (st.edgeSnap !== undefined) edgeCfg.edgeSnap = st.edgeSnap !== false;
       if (st.edgeColors) edgeCfg.edgeColors = Object.assign({}, edgeCfg.edgeColors, st.edgeColors);
       if (st.edgePos) edgeCfg.edgePos = Object.assign({}, edgeCfg.edgePos, st.edgePos);
+      if (st.edgePreset !== undefined) edgeCfg.edgePreset = st.edgePreset;
       if (st.edgeShow) edgeCfg.edgeShow = Object.assign({}, edgeCfg.edgeShow, st.edgeShow);
     }
     const c = edgeCfg.edgeColors || EDGE_DEFAULTS.edgeColors;
     const d = EDGE_DEFAULTS.edgeColors;
     const op = Math.min(1, Math.max(0.1, Number(edgeCfg.edgeOpacity) || EDGE_DEFAULTS.edgeOpacity));
-    const size = Math.min(64, Math.max(28, Number(edgeCfg.edgeSize) || EDGE_DEFAULTS.edgeSize));
+    const size = clampSize(edgeCfg.edgeSize);
 
     EDGE_DIRS.forEach((item) => {
       const dir = item[0];
@@ -647,11 +685,11 @@
       });
     });
 
-    const base = sizeDefaults(edgeCfg.edgeSize);
+    const base = basePositions();
     const saved = edgeCfg.edgePos || {};
     EDGE_DIRS.forEach((item) => {
       const dir = item[0];
-      const p = saved[dir] || base[dir];        // 拖过的用记下来的，没拖过的用按大小算出来的默认值
+      const p = saved[dir] || base[dir];        // 拖过的用记下来的，没拖过的用默认 / 自定义默认
       const x = Number(p && p.right);
       const y = Number(p && p.bottom);
       target.style.setProperty(dirVar(dir, '-x'), (isFinite(x) ? x : 16) + 'px');
@@ -663,7 +701,7 @@
     try { chrome.storage.sync.set({ edgePos: edgeCfg.edgePos }); } catch (e) { /* ignore */ }
   }
 
-  /* 按住 Alt 拖动单个箭头，松手后记住位置 */
+  /* 按住 Alt 拖动单个箭头：跟手移动 → 松手吸附网格 → 立刻落盘 */
   function enableEdgeDrag(btn, dir) {
     btn.addEventListener('pointerdown', (e) => {
       if (!e.altKey || e.button !== 0) return;
@@ -675,7 +713,11 @@
       const startY = e.clientY;
       const baseRight = Math.max(0, window.innerWidth - rect.right);
       const baseBottom = Math.max(0, window.innerHeight - rect.bottom);
+      const size = clampSize(edgeCfg.edgeSize);
+      const limitX = Math.max(4, window.innerWidth - size - 4);
+      const limitY = Math.max(4, window.innerHeight - size - 4);
       let moved = false;
+      let pos = null;
 
       try { btn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       btn.classList.add('maf-dragging');
@@ -686,37 +728,45 @@
         if (!moved && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) moved = true;
         if (!moved) return;
 
-        const size = Math.min(64, Math.max(28, Number(edgeCfg.edgeSize) || EDGE_DEFAULTS.edgeSize));
-        const limitX = Math.max(4, window.innerWidth - size - 4);
-        const limitY = Math.max(4, window.innerHeight - size - 4);
         const nr = Math.min(Math.max(4, baseRight - dx), limitX);
         const nb = Math.min(Math.max(4, baseBottom - dy), limitY);
 
-        btn.style.setProperty(dirVar(dir, '-x'), nr + 'px');
-        btn.style.setProperty(dirVar(dir, '-y'), nb + 'px');
-        btn.__mafPos = { right: Math.round(nr), bottom: Math.round(nb) };
+        // 拖动过程中就给到“即将落位”的预览：开了吸附就显示吸附后的位置
+        const shown = edgeCfg.edgeSnap ? snapToGrid(nr, nb, size) : { right: nr, bottom: nb };
+        btn.style.setProperty(dirVar(dir, '-x'), shown.right + 'px');
+        btn.style.setProperty(dirVar(dir, '-y'), shown.bottom + 'px');
+        pos = { right: Math.round(nr), bottom: Math.round(nb) };
       };
 
-      const onUp = () => {
-        btn.removeEventListener('pointermove', onMove);
-        btn.removeEventListener('pointerup', onUp);
-        btn.removeEventListener('pointercancel', onUp);
+      const finish = (commit) => {
+        // 事件在 window 上监听，pointerup 落在页面任何位置都能收到，避免“拖完没保存”
+        window.removeEventListener('pointermove', onMove, true);
+        window.removeEventListener('pointerup', onUp, true);
+        window.removeEventListener('pointercancel', onUp, true);
+        window.removeEventListener('blur', onCancel, true);
         btn.classList.remove('maf-dragging');
         try { btn.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
 
-        if (moved && btn.__mafPos) {
-          edgeCfg.edgePos = Object.assign({}, edgeCfg.edgePos, { [dir]: btn.__mafPos });
-          saveEdgePos();
+        if (commit && moved && pos) {
+          const final = edgeCfg.edgeSnap ? snapToGrid(pos.right, pos.bottom, size) : pos;
+          edgeCfg.edgePos = Object.assign({}, edgeCfg.edgePos, { [dir]: final });
+          saveEdgePos();                       // 立即写入 storage，刷新后依然是这个位置
+          btn.__mafPos = final;
           btn.dataset.dragged = '1';
-          setTimeout(() => { delete btn.dataset.dragged; }, 80);
+          setTimeout(() => { delete btn.dataset.dragged; }, 120);
+          if (edgeCfg.edgeSnap) toast('已对齐网格 · ' + final.right + ' / ' + final.bottom);
         }
-        delete btn.__mafPos;
+        pos = null;
         if (edgeEl) applyEdgePositions(edgeEl);
       };
 
-      btn.addEventListener('pointermove', onMove);
-      btn.addEventListener('pointerup', onUp);
-      btn.addEventListener('pointercancel', onUp);
+      const onUp = () => finish(true);
+      const onCancel = () => finish(false);
+
+      window.addEventListener('pointermove', onMove, true);
+      window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('pointercancel', onUp, true);
+      window.addEventListener('blur', onCancel, true);
     }, true);
   }
 
@@ -928,6 +978,11 @@
         edgeCfg.edgeSize = changes.edgeSize.newValue;
         applyEdgeStyle();
         applyEdgePositions(edgeEl);
+      }
+      if ('edgeSnap' in changes) edgeCfg.edgeSnap = changes.edgeSnap.newValue !== false;
+      if ('edgePreset' in changes) {
+        edgeCfg.edgePreset = changes.edgePreset.newValue;
+        applyEdgePositions(edgeEl);       // 自定义默认变了，没拖过的按钮立刻跟着变
       }
       if ('edgeShow' in changes && changes.edgeShow.newValue) {
         edgeCfg.edgeShow = Object.assign({}, edgeCfg.edgeShow, changes.edgeShow.newValue);

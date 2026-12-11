@@ -134,7 +134,8 @@ html.maf-on.maf-bg [data-maf-bg] {
   pointer-events: none !important;
 }
 
-/* 位置：默认贴右下角排成 3×3 网格（. . ↑ / ← ↓ → / − ⇊ ＋），空格不占位 */
+/* 位置：默认贴右下角排成 3 列网格（. . ↑ / ← → ↓ / − ＋ ⇊），空格不占位
+   下面写的是 v1.10.0 默认布局在 42px 下的静态兜底值，实际位置由 JS 变量覆盖 */
 .maf-edge .maf-edge-btn--up {
   right: var(--maf-edge-up-x, 16px) !important;
   bottom: var(--maf-edge-up-y, 120px) !important;
@@ -144,7 +145,7 @@ html.maf-on.maf-bg [data-maf-bg] {
 }
 
 .maf-edge .maf-edge-btn--down {
-  right: var(--maf-edge-down-x, 68px) !important;
+  right: var(--maf-edge-down-x, 16px) !important;
   bottom: var(--maf-edge-down-y, 68px) !important;
   top: auto !important;
   left: auto !important;
@@ -152,7 +153,7 @@ html.maf-on.maf-bg [data-maf-bg] {
 }
 
 .maf-edge .maf-edge-btn--right {
-  right: var(--maf-edge-right-x, 16px) !important;
+  right: var(--maf-edge-right-x, 68px) !important;
   bottom: var(--maf-edge-right-y, 68px) !important;
   top: auto !important;
   left: auto !important;
@@ -169,7 +170,7 @@ html.maf-on.maf-bg [data-maf-bg] {
 
 /* 中下一格：一键直达最底部（不带动画，懒加载内容也一并推到底） */
 .maf-edge .maf-edge-btn--jump {
-  right: var(--maf-edge-jump-x, 68px) !important;
+  right: var(--maf-edge-jump-x, 16px) !important;
   bottom: var(--maf-edge-jump-y, 16px) !important;
   top: auto !important;
   left: auto !important;
@@ -177,9 +178,9 @@ html.maf-on.maf-bg [data-maf-bg] {
   box-shadow: 0 4px 16px rgba(244, 63, 94, 0.42) !important;
 }
 
-/* 放大：右下角；缩小：左下角 */
+/* 放大：中下；缩小：左下 */
 .maf-edge .maf-edge-btn--zoom-in {
-  right: var(--maf-edge-zoom-in-x, 16px) !important;
+  right: var(--maf-edge-zoom-in-x, 68px) !important;
   bottom: var(--maf-edge-zoom-in-y, 16px) !important;
   top: auto !important;
   left: auto !important;
@@ -240,7 +241,7 @@ html.maf-on.maf-bg [data-maf-bg] {
     bottom: var(--maf-edge-up-y, 118px) !important;
   }
   .maf-edge .maf-edge-btn--down {
-    right: var(--maf-edge-down-x, 66px) !important;
+    right: var(--maf-edge-down-x, 14px) !important;
     bottom: var(--maf-edge-down-y, 66px) !important;
   }
   .maf-edge .maf-edge-btn--left {
@@ -248,15 +249,15 @@ html.maf-on.maf-bg [data-maf-bg] {
     bottom: var(--maf-edge-left-y, 66px) !important;
   }
   .maf-edge .maf-edge-btn--right {
-    right: var(--maf-edge-right-x, 14px) !important;
+    right: var(--maf-edge-right-x, 66px) !important;
     bottom: var(--maf-edge-right-y, 66px) !important;
   }
   .maf-edge .maf-edge-btn--jump {
-    right: var(--maf-edge-jump-x, 66px) !important;
+    right: var(--maf-edge-jump-x, 14px) !important;
     bottom: var(--maf-edge-jump-y, 14px) !important;
   }
   .maf-edge .maf-edge-btn--zoom-in {
-    right: var(--maf-edge-zoom-in-x, 14px) !important;
+    right: var(--maf-edge-zoom-in-x, 66px) !important;
     bottom: var(--maf-edge-zoom-in-y, 14px) !important;
   }
   .maf-edge .maf-edge-btn--zoom-out {
