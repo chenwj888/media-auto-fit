@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../content.css">
+<style>:root{--maf-edge-up:#2f6bff;--maf-edge-down:#f59e0b;--maf-edge-left:#a855f7;--maf-edge-right:#10b981;--maf-edge-jump:#f43f5e;--maf-edge-zoom-in:#06b6d4;--maf-edge-zoom-out:#64748b;--maf-edge-op:0.7;--maf-edge-size:42px;
+--maf-edge-up-x:16px;--maf-edge-up-y:120px;
+--maf-edge-left-x:120px;--maf-edge-left-y:68px;
+--maf-edge-down-x:68px;--maf-edge-down-y:68px;
+--maf-edge-right-x:16px;--maf-edge-right-y:68px;
+--maf-edge-zoom-out-x:120px;--maf-edge-zoom-out-y:16px;
+--maf-edge-jump-x:68px;--maf-edge-jump-y:16px;
+--maf-edge-zoom-in-x:16px;--maf-edge-zoom-in-y:16px;}
+body{margin:0;font:16px/1.9 "Microsoft YaHei",sans-serif;color:#222;background:#fff;padding:40px 60px;}
+h1{font-size:22px}p{color:#556;max-width:860px}code{background:#eef1f7;padding:1px 5px;border-radius:4px;font-size:14px}pre{background:#f6f8fc;padding:12px 14px;border-radius:8px;font-size:14px;line-height:1.6}</style></head>
+<body>
+<h1>边缘按钮样式预览（v1.9 右下角 3×3 网格）</h1>
+<p>按 3×3 网格排布，空格不占位：</p>
+<pre>  ·    ·    ↑
+  ←    ↓    →
+  −    ⇊    ＋</pre>
+<p>按钮 42px、间隙 10px、距屏幕右 / 下边缘 16px，透明度 70%。大小可从 28px 调到 64px，网格会跟着重新排。</p>
+<div class="maf-edge" data-maf-edge>
+  <button class="maf-edge-btn maf-edge-btn--up" type="button" title="回到顶部"><svg viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
+  <button class="maf-edge-btn maf-edge-btn--left" type="button" title="到最左侧"><svg viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
+  <button class="maf-edge-btn maf-edge-btn--down" type="button" title="到底部"><svg viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
+  <button class="maf-edge-btn maf-edge-btn--right" type="button" title="到最右侧"><svg viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg></button>
+  <button class="maf-edge-btn maf-edge-btn--zoom-out" type="button" title="缩小媒体"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button class="maf-edge-btn maf-edge-btn--jump" type="button" title="立即到底部"><svg viewBox="0 0 24 24"><path d="M5 5.5l7 6 7-6"/><path d="M5 12.5l7 6 7-6"/></svg></button>
+  <button class="maf-edge-btn maf-edge-btn--zoom-in" type="button" title="放大媒体"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+</div>
+</body></html>

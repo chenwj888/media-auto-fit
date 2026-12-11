@@ -53,9 +53,9 @@ cd "D:\AiTool\dobao\my softwave\github\media-auto-fit"
 2. 进入仓库 → **Add file → Upload files**
 3. 把本目录下的 `README.md`、`CHANGELOG.md`、`publish.ps1` 以及 `src/`、`docs/`、`releases/` 三个文件夹整体拖进去（文件夹可以直接拖，网页会保留层级）→ Commit
 4. 建 Release：仓库右侧 **Releases → Create a new release**
-   - Tag 填 `v1.8.0`，Title 填 `媒体自适应缩放 v1.8.0`
-   - 描述复制 `docs/release-notes/v1.8.0.md` 的内容
-   - 附件拖 `releases/media-auto-fit-v1.8.0.zip`
+   - Tag 填 `v1.9.0`，Title 填 `媒体自适应缩放 v1.9.0`
+   - 描述复制 `docs/release-notes/v1.9.0.md` 的内容
+   - 附件拖 `releases/media-auto-fit-v1.9.0.zip`
    - Publish release
 5. 其他 6 个版本重复第 4 步（v1.0.0 → v1.5.0），描述都从 `docs/release-notes/` 里对应的文件复制
 
@@ -69,19 +69,20 @@ cd "D:\AiTool\dobao\my softwave\github\media-auto-fit"
 | --- | --- |
 | `README.md` | 仓库首页：功能、安装、已知边界 |
 | `CHANGELOG.md` | 完整版本记录 |
-| `src/` | 扩展本体（v1.8.0），加载这个目录 |
+| `src/` | 扩展本体（v1.9.0），加载这个目录 |
 | `docs/release-notes/vX.Y.Z.md` | 每个版本的发版说明，直接当 Release 正文用 |
 | `docs/screenshots/` | 界面截图 |
 | `releases/media-auto-fit-vX.Y.Z.zip` | 各版本安装包，也作为 Release 附件 |
-| `versions/vX.Y.Z/` | 历史版本源码（v1.0.0–v1.8.0） |
+| `versions/vX.Y.Z/` | 历史版本源码（v1.0.0–v1.9.0） |
 | `publish.ps1` | 自动发布脚本 |
 
 ## 关于 tag
 
-仓库里 `src/` 是当前版本（v1.8.0）的源码，`versions/vX.Y.Z/` 保留 v1.0.0–v1.8.0 的历史源码快照，可以直接加载对应目录复现当时的行为。9 个 tag 指向同一个提交，作用是标记发版时间并挂附件。
+仓库里 `src/` 是当前版本（v1.9.0）的源码，`versions/vX.Y.Z/` 保留 v1.0.0–v1.9.0 的历史源码快照，可以直接加载对应目录复现当时的行为。10 个 tag 指向同一个提交，作用是标记发版时间并挂附件。
 
 ## 发布后建议
 
 - 仓库 Settings → 填 Topics：`chrome-extension` `edge-extension` `manifest-v3` `media` `accessibility`
 - 想加开源许可证：Settings → 底部 License → Choose a license template（MIT 最省事），再把 README 末尾“许可”一节改成对应内容
+
 

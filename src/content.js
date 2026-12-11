@@ -1,9 +1,9 @@
-/* 媒体自适应缩放 —— 页面内脚本  v1.8.0
+/* 媒体自适应缩放 —— 页面内脚本  v1.9.0
  * 1) 把页面中的 <img> / <video> 限制在窗口大小内（等比），不改字号、不改文字排版。
  * 2) 命中「页面规则」的页面：加载后自动滚到底部（后台标签页同样执行）。
- * 3) 右下角十字彩色按钮：四向滚到边界、中间一键到底，左侧一列 + / − 直接调媒体尺寸。
+ * 3) 右下角彩色按钮：四向滚到边界、⇊ 一键到底、+ / − 直接调媒体尺寸。
  * 4) 每个按钮都能在设置页单独隐藏，按钮大小也能调；双击图片/视频可看大图。
- * v1.8.0：后台标签页改为“一次一跳”的粗粒度滚动，不再依赖高频定时器；新增按钮大小设置。
+ * v1.9.0：默认按钮位置改为右下角 3×3 网格（. . ↑ / ← ↓ → / − ⇊ ＋）。
  */
 (() => {
   'use strict';
@@ -50,20 +50,27 @@
 
   const EDGE_GAP = 10;   // 按钮之间固定留 10px 空隙
 
-  /* 默认布局由按钮直径算出来，改大小后十字依然对齐、依然贴右下角 16px */
+  /* 默认布局由按钮直径算出来：右下角 3×3 网格，空格不占位
+   *   .    .    ↑
+   *   ←    ↓    →
+   *   −    ⇊    ＋
+   * 记法：col 从右往左（1=最右），row 从下往上（1=最底）
+   */
   function sizeDefaults(size) {
     const s = Math.min(64, Math.max(28, Number(size) || 42));
-    const u = s + EDGE_GAP;          // 一个“格”
-    const centerY = 16 + u + s / 2;  // 十字中心离底边
-    const half = u / 2;
+    const u = s + EDGE_GAP;                  // 一格 = 直径 + 间隙
+    const cell = (col, row) => ({
+      right: 16 + (3 - col) * u,           // col 1 = 最左，col 3 = 最右
+      bottom: 16 + (row - 1) * u
+    });
     return {
-      up: { right: 16 + u, bottom: 16 + 2 * u },
-      down: { right: 16 + u, bottom: 16 },
-      right: { right: 16, bottom: 16 + u },
-      left: { right: 16 + 2 * u, bottom: 16 + u },
-      jump: { right: 16 + u, bottom: 16 + u },
-      zoomIn: { right: 16 + 3 * u, bottom: Math.round(centerY + half - s / 2) },
-      zoomOut: { right: 16 + 3 * u, bottom: Math.round(centerY - half - s / 2) }
+      up: cell(3, 3),        // 右上
+      left: cell(1, 2),      // 中左
+      down: cell(2, 2),      // 正中
+      right: cell(3, 2),     // 中右
+      zoomOut: cell(1, 1),   // 左下
+      jump: cell(2, 1),      // 中下
+      zoomIn: cell(3, 1)     // 右下
     };
   }
 
