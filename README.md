@@ -6,9 +6,9 @@
 - **右下角十字彩色按钮** —— 上 / 下 / 左 / 右一键平滑滚到边界，正中间一颗「⇊」立即到底，左侧一列 `＋` / `－` 直接调媒体尺寸；颜色、透明度可调，每个按钮可单独隐藏，按住 `Alt` 可拖动并记住位置
 - **指定网址打开后自动滚到底** —— 支持通配符规则，后台标签页同样执行，懒加载内容会一路跟到底
 
-> 当前版本 **v1.7.0**。完整更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+> 当前版本 **v1.8.0**。完整更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
-![边缘按钮](docs/screenshots/edge-buttons-v1.7.png)
+![边缘按钮](docs/screenshots/edge-buttons-v1.8-56px.png)
 
 ## 为什么会做这个扩展
 
@@ -20,7 +20,7 @@
 
 ### 方式一：加载解压目录（推荐，适合自用与调试）
 
-1. 下载 [releases/media-auto-fit-v1.7.0.zip](releases/media-auto-fit-v1.7.0.zip) 并解压，或直接用仓库里的 `src/` 目录
+1. 下载 [releases/media-auto-fit-v1.8.0.zip](releases/media-auto-fit-v1.8.0.zip) 并解压，或直接用仓库里的 `src/` 目录
 2. 打开扩展管理页：Chrome 输入 `chrome://extensions`，Edge 输入 `edge://extensions`
 3. 右上角打开 **开发者模式**
 4. 点 **加载已解压的扩展程序**，选择含 `manifest.json` 的那一层目录（仓库里是 `src/`）
@@ -105,7 +105,7 @@ media-auto-fit/
 │  ├─ demo/                   本地测试页（缩放、无限滚动、按钮预览）
 │  └─ tools/make-icons.ps1    图标生成脚本
 ├─ releases/                  各版本安装包 zip
-├─ versions/                  历史版本源码（v1.0.0–v1.7.0，可直接加载对应目录）
+├─ versions/                  历史版本源码（v1.0.0–v1.8.0，可直接加载对应目录）
 ├─ docs/
 │  ├─ screenshots/            界面截图
 │  └─ release-notes/          每个版本的发版说明（对应 GitHub Release 正文）
@@ -117,6 +117,7 @@ media-auto-fit/
 
 | 版本 | 内容 |
 | --- | --- |
+| v1.8.0 | 按钮大小可调（28–64px）；修复后台标签页滚动推不动的问题 |
 | v1.7.0 | 新增放大 / 缩小媒体按钮（50%–100%，每步 5%）；7 个按钮可单独隐藏 |
 | v1.6.0 | 多目标滚动识别，修复后台系统分块滚动页面失效；新增中心「立即到底」 |
 | v1.5.0 | 初步支持页内滚动容器；按钮改为右下角十字布局 |
@@ -131,4 +132,5 @@ media-auto-fit/
 ## 许可
 
 暂未指定开源许可证。在补充 LICENSE 之前，默认保留所有权利；如需转载或二次分发请先联系作者。
+
 

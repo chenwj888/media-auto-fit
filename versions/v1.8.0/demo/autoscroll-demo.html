@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>自动滚动到底部 · 测试页</title>
+<style>
+  body { margin: 0; font: 15px/1.8 "Microsoft YaHei", sans-serif; color: #2b3242; background: #fff; }
+  header { padding: 28px 32px; background: #1f2b45; color: #fff; }
+  header h1 { margin: 0 0 6px; font-size: 20px; }
+  header p { margin: 0; font-size: 13px; opacity: 0.8; }
+  #list { padding: 16px 32px 60px; }
+  .item { border-bottom: 1px solid #eef1f6; padding: 16px 0; }
+  .item b { color: #2f6bff; }
+  #endflag { padding: 40px; text-align: center; color: #2f8f5b; font-weight: 600; font-size: 16px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>自动滚动到底部 · 测试页</h1>
+  <p>把本页地址（file:// 本地页请用“立即把当前页滚到底部”按钮测试）；模拟无限滚动：越往下越加载新内容。</p>
+</header>
+<div id="list"></div>
+<div id="endflag">已经到底了 · 共 <span id="total">0</span> 条</div>
+
+<script>
+  const list = document.getElementById('list');
+  const endflag = document.getElementById('endflag');
+  const totalEl = document.getElementById('total');
+  let count = 0;
+  let batches = 0;
+  const MAX_BATCHES = 8; // 共 8 批，每批 25 条 ≈ 200 条
+
+  function addBatch() {
+    if (batches >= MAX_BATCHES) return false;
+    batches++;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 25; i++) {
+      count++;
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = '第 <b>' + count + '</b> 条内容 · 这一行只是把页面撑长，用来验证滚动是否一直跟到底部。';
+      frag.appendChild(div);
+    }
+    list.appendChild(frag);
+    totalEl.textContent = count;
+    if (batches >= MAX_BATCHES) endflag.style.display = 'block';
+    return true;
+  }
+
+  // 初始 3 批
+  addBatch(); addBatch(); addBatch();
+
+  // 接近底部时继续加载（模拟无限滚动）
+  let busy = false;
+  window.addEventListener('scroll', () => {
+    if (busy) return;
+    const nearBottom = window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 400;
+    if (!nearBottom) return;
+    busy = true;
+    setTimeout(() => { addBatch(); busy = false; }, 500);
+  }, { passive: true });
+</script>
+</body>
+</html>

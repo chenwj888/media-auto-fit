@@ -87,8 +87,8 @@ html.maf-on.maf-bg [data-maf-bg] {
 
 .maf-edge .maf-edge-btn {
   position: absolute !important;
-  width: 42px !important;
-  height: 42px !important;
+  width: var(--maf-edge-size, 42px) !important;
+  height: var(--maf-edge-size, 42px) !important;
   min-width: 0 !important;
   min-height: 0 !important;
   margin: 0 !important;
@@ -123,8 +123,8 @@ html.maf-on.maf-bg [data-maf-bg] {
 }
 
 .maf-edge .maf-edge-btn svg {
-  width: 22px !important;
-  height: 22px !important;
+  width: calc(var(--maf-edge-size, 42px) * 0.52) !important;
+  height: calc(var(--maf-edge-size, 42px) * 0.52) !important;
   display: block !important;
   fill: none !important;
   stroke: #fff !important;
@@ -234,10 +234,7 @@ html.maf-on.maf-bg [data-maf-bg] {
 }
 
 @media (max-width: 720px) {
-  .maf-edge .maf-edge-btn {
-    width: 36px !important;
-    height: 36px !important;
-  }
+  /* 按钮大小统一由 --maf-edge-size 控制，这里只调位置 fallback */
   .maf-edge .maf-edge-btn--up {
     right: var(--maf-edge-up-x, 58px) !important;
     bottom: var(--maf-edge-up-y, 102px) !important;
@@ -266,5 +263,4 @@ html.maf-on.maf-bg [data-maf-bg] {
     right: var(--maf-edge-zoom-out-x, 146px) !important;
     bottom: var(--maf-edge-zoom-out-y, 36px) !important;
   }
-  .maf-edge .maf-edge-btn svg { width: 19px !important; height: 19px !important; }
 }

@@ -86,6 +86,16 @@
       </div>
       <div class="panel-row" style="margin-top:18px">
         <div>
+          <div class="label">按钮大小</div>
+          <div class="hint">默认 42px；调大更好点，调小更不挡内容。改完十字会自动重新对齐</div>
+        </div>
+        <div class="range-box">
+          <input type="range" id="edgeSize" min="28" max="64" step="2">
+          <span class="range-val" id="sizeVal">42px</span>
+        </div>
+      </div>
+      <div class="panel-row" style="margin-top:14px">
+        <div>
           <div class="label">透明度</div>
           <div class="hint">默认 70%；鼠标悬停时临时回到 100%</div>
         </div>
@@ -96,7 +106,7 @@
       </div>
       <div class="panel-foot">
         <div class="foot-btns">
-          <button id="resetColors" class="btn-ghost">恢复默认颜色</button>
+          <button id="resetColors" class="btn-ghost">恢复默认外观</button>
           <button id="resetPos" class="btn-ghost">重置箭头位置</button>
         </div>
         <span class="hint">默认在右下角摆成十字（上下同竖轴、左右同横轴、中间一颗「立即到底」）。在网页上按住 <code>Alt</code> 拖动可单独移位，松手即记住。</span>

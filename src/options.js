@@ -1,4 +1,4 @@
-/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.7.0 */
+/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.8.0 */
 
 const AS_DEFAULTS = { asEnabled: true, asRules: [] };
 
@@ -10,16 +10,6 @@ const DEFAULT_COLORS = {
   jump: '#f43f5e',
   zoomIn: '#06b6d4',
   zoomOut: '#64748b'
-};
-
-const DEFAULT_POS = {
-  up: { right: 68, bottom: 120 },
-  down: { right: 68, bottom: 16 },
-  right: { right: 16, bottom: 68 },
-  left: { right: 120, bottom: 68 },
-  jump: { right: 68, bottom: 68 },
-  zoomIn: { right: 172, bottom: 94 },
-  zoomOut: { right: 172, bottom: 42 }
 };
 
 const DEFAULT_SHOW = {
@@ -36,8 +26,8 @@ const EDGE_DEFAULTS = {
   edgeEnabled: true,
   edgeOnAll: true,
   edgeOpacity: 0.7,
+  edgeSize: 42,
   edgeColors: DEFAULT_COLORS,
-  edgePos: DEFAULT_POS,
   edgeShow: DEFAULT_SHOW
 };
 
@@ -52,6 +42,8 @@ const el = {
   colorJump: document.getElementById('colorJump'),
   colorZoomIn: document.getElementById('colorZoomIn'),
   colorZoomOut: document.getElementById('colorZoomOut'),
+  edgeSize: document.getElementById('edgeSize'),
+  sizeVal: document.getElementById('sizeVal'),
   edgeOpacity: document.getElementById('edgeOpacity'),
   opVal: document.getElementById('opVal'),
   resetColors: document.getElementById('resetColors'),
@@ -79,8 +71,9 @@ let state = {
   edgeEnabled: true,
   edgeOnAll: true,
   edgeOpacity: 0.7,
+  edgeSize: 42,
   edgeColors: Object.assign({}, DEFAULT_COLORS),
-  edgePos: JSON.parse(JSON.stringify(DEFAULT_POS)),
+  edgePos: {},
   edgeShow: Object.assign({}, DEFAULT_SHOW)
 };
 
@@ -94,7 +87,8 @@ async function load() {
   state.edgeOnAll = stored.edgeOnAll === true;
   state.edgeOpacity = typeof stored.edgeOpacity === 'number' ? stored.edgeOpacity : 0.7;
   state.edgeColors = Object.assign({}, DEFAULT_COLORS, stored.edgeColors || {});
-  state.edgePos = Object.assign({}, DEFAULT_POS, stored.edgePos || {});
+  state.edgeSize = typeof stored.edgeSize === 'number' ? stored.edgeSize : 42;
+  state.edgePos = Object.assign({}, stored.edgePos || {});
   state.edgeShow = Object.assign({}, DEFAULT_SHOW, stored.edgeShow || {});
   render();
 }
@@ -106,6 +100,7 @@ function persist() {
     edgeEnabled: state.edgeEnabled,
     edgeOnAll: state.edgeOnAll,
     edgeOpacity: state.edgeOpacity,
+    edgeSize: state.edgeSize,
     edgeColors: state.edgeColors,
     edgePos: state.edgePos,
     edgeShow: state.edgeShow
@@ -129,6 +124,16 @@ function paintRange() {
   el.opVal.textContent = val + '%';
 }
 
+function paintSize() {
+  const min = Number(el.edgeSize.min);
+  const max = Number(el.edgeSize.max);
+  const val = Number(el.edgeSize.value);
+  const pct = ((val - min) / (max - min)) * 100;
+  el.edgeSize.style.background =
+    `linear-gradient(90deg, #2f6bff 0%, #2f6bff ${pct}%, #e2e5ec ${pct}%, #e2e5ec 100%)`;
+  el.sizeVal.textContent = val + 'px';
+}
+
 function render() {
   el.asEnabled.checked = state.asEnabled;
   el.edgeEnabled.checked = state.edgeEnabled;
@@ -149,6 +154,9 @@ function render() {
   el.showJump.checked = state.edgeShow.jump !== false;
   el.showZoomIn.checked = state.edgeShow.zoomIn !== false;
   el.showZoomOut.checked = state.edgeShow.zoomOut !== false;
+
+  el.edgeSize.value = state.edgeSize;
+  paintSize();
 
   el.edgeOpacity.value = Math.round(state.edgeOpacity * 100);
   paintRange();
@@ -274,6 +282,12 @@ el.edgeOnAll.addEventListener('change', () => {
   });
 });
 
+el.edgeSize.addEventListener('input', () => {
+  paintSize();
+  state.edgeSize = Number(el.edgeSize.value);
+  persist();
+});
+
 el.edgeOpacity.addEventListener('input', () => {
   paintRange();
   state.edgeOpacity = Number(el.edgeOpacity.value) / 100;
@@ -283,15 +297,16 @@ el.edgeOpacity.addEventListener('input', () => {
 el.resetColors.addEventListener('click', () => {
   state.edgeColors = Object.assign({}, DEFAULT_COLORS);
   state.edgeOpacity = 0.7;
+  state.edgeSize = 42;
   persist();
   render();
-  message('已恢复默认颜色与透明度', true);
+  message('已恢复默认颜色、大小与透明度', true);
 });
 
 el.resetPos.addEventListener('click', () => {
-  state.edgePos = JSON.parse(JSON.stringify(DEFAULT_POS));
+  state.edgePos = {};          // 清空拖动记录，回到按当前按钮大小算出的默认布局
   persist();
-  message('箭头已回到右下角默认位置', true);
+  message('按钮已回到右下角默认位置', true);
 });
 
 /* 按钮显隐 */
@@ -333,3 +348,6 @@ el.clearBtn.addEventListener('click', () => {
 });
 
 load();
+
+
+

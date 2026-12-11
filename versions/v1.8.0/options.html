@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>自动滚动规则 · 媒体自适应缩放</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="page-head">
+      <img src="icons/icon48.png" alt="" class="logo">
+      <div>
+        <h1>自动滚动规则</h1>
+        <p>命中规则的页面打开后自动滚到最底部，后台标签页同样会执行。</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-row">
+        <div>
+          <div class="label">自动滚动总开关</div>
+          <div class="hint">关闭后保留规则但不执行</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="asEnabled">
+          <i></i>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">边缘滚动箭头</div>
+      <div class="panel-row" style="margin-bottom:16px">
+        <div>
+          <div class="label">显示边缘箭头</div>
+          <div class="hint">右下角十字排布：上下左右各一个 70% 透明度的彩色箭头，中间一颗「⇊」一键直达最底部</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="edgeEnabled">
+          <i></i>
+        </label>
+      </div>
+      <div class="panel-row">
+        <div>
+          <div class="label">所有网页都显示（默认开启）</div>
+          <div class="hint">关掉后只在下面规则列表命中的页面显示</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="edgeOnAll">
+          <i></i>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">箭头外观</div>
+      <div class="color-grid">
+        <label class="color-item">
+          <span class="color-label">上 · 回顶部</span>
+          <input type="color" id="colorUp" value="#2f6bff">
+        </label>
+        <label class="color-item">
+          <span class="color-label">下 · 到底部</span>
+          <input type="color" id="colorDown" value="#f59e0b">
+        </label>
+        <label class="color-item">
+          <span class="color-label">左 · 到最左</span>
+          <input type="color" id="colorLeft" value="#a855f7">
+        </label>
+        <label class="color-item">
+          <span class="color-label">右 · 到最右</span>
+          <input type="color" id="colorRight" value="#10b981">
+        </label>
+        <label class="color-item">
+          <span class="color-label">中 · 立即到底</span>
+          <input type="color" id="colorJump" value="#f43f5e">
+        </label>
+        <label class="color-item">
+          <span class="color-label">放大 · 媒体变大</span>
+          <input type="color" id="colorZoomIn" value="#06b6d4">
+        </label>
+        <label class="color-item">
+          <span class="color-label">缩小 · 媒体变小</span>
+          <input type="color" id="colorZoomOut" value="#64748b">
+        </label>
+      </div>
+      <div class="panel-row" style="margin-top:18px">
+        <div>
+          <div class="label">按钮大小</div>
+          <div class="hint">默认 42px；调大更好点，调小更不挡内容。改完十字会自动重新对齐</div>
+        </div>
+        <div class="range-box">
+          <input type="range" id="edgeSize" min="28" max="64" step="2">
+          <span class="range-val" id="sizeVal">42px</span>
+        </div>
+      </div>
+      <div class="panel-row" style="margin-top:14px">
+        <div>
+          <div class="label">透明度</div>
+          <div class="hint">默认 70%；鼠标悬停时临时回到 100%</div>
+        </div>
+        <div class="range-box">
+          <input type="range" id="edgeOpacity" min="20" max="100" step="5">
+          <span class="range-val" id="opVal">70%</span>
+        </div>
+      </div>
+      <div class="panel-foot">
+        <div class="foot-btns">
+          <button id="resetColors" class="btn-ghost">恢复默认外观</button>
+          <button id="resetPos" class="btn-ghost">重置箭头位置</button>
+        </div>
+        <span class="hint">默认在右下角摆成十字（上下同竖轴、左右同横轴、中间一颗「立即到底」）。在网页上按住 <code>Alt</code> 拖动可单独移位，松手即记住。</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">按钮显示 / 隐藏</div>
+      <div class="hint" style="margin-bottom:12px">只留常用的，界面更清爽。关掉的按钮在网页上不出现；任何时候都能在这儿改回来。</div>
+      <div class="show-grid">
+        <div class="panel-row">
+          <div class="label">上 · 回到顶部</div>
+          <label class="switch"><input type="checkbox" id="showUp"><i></i></label>
+        </div>
+        <div class="panel-row">
+          <div class="label">下 · 到底部</div>
+          <label class="switch"><input type="checkbox" id="showDown"><i></i></label>
+        </div>
+        <div class="panel-row">
+          <div class="label">左 · 到最左侧</div>
+          <label class="switch"><input type="checkbox" id="showLeft"><i></i></label>
+        </div>
+        <div class="panel-row">
+          <div class="label">右 · 到最右侧</div>
+          <label class="switch"><input type="checkbox" id="showRight"><i></i></label>
+        </div>
+        <div class="panel-row">
+          <div class="label">中 · 立即到底</div>
+          <label class="switch"><input type="checkbox" id="showJump"><i></i></label>
+        </div>
+        <div class="panel-row">
+          <div class="label">放大媒体</div>
+          <label class="switch"><input type="checkbox" id="showZoomIn"><i></i></label>
+        </div>
+        <div class="panel-row">
+          <div class="label">缩小媒体</div>
+          <label class="switch"><input type="checkbox" id="showZoomOut"><i></i></label>
+        </div>
+      </div>
+      <div class="panel-foot">
+        <button id="resetShow" class="btn-ghost">全部显示</button>
+        <span class="hint">放大 / 缩小调的是图片、视频的最大尺寸（50%~100%，每点一次 5%），不改网页文字字号。</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">添加页面 / 网站</div>
+      <div class="add-row">
+        <input id="patternInput" type="text" spellcheck="false"
+               placeholder="例如：example.com/*  或  https://example.com/article/*">
+        <button id="addBtn" class="btn-primary">添加</button>
+      </div>
+      <div class="hint">
+        支持 <code>*</code> 通配符，可不写 <code>https://</code>。整站用 <code>example.com/*</code>，
+        单篇文章用 <code>example.com/post/123*</code>，子域名用 <code>*.example.com/*</code>。
+        在工具栏面板里点「加入当前网站」可以一键添加。
+      </div>
+      <div class="error" id="errorBox"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        已保存规则
+        <span class="count" id="count"></span>
+      </div>
+      <ul class="rule-list" id="ruleList"></ul>
+      <div class="empty" id="emptyBox">还没有规则。上面输入一个网址，或到工具栏面板点「加入当前网站」。</div>
+      <div class="panel-foot">
+        <button id="clearBtn" class="btn-ghost">清空全部</button>
+        <span class="hint">规则只在页面加载时触发一次；滚到底部后如果还有内容加载（无限滚动），会继续跟到底。</span>
+      </div>
+    </section>
+
+    <section class="panel note">
+      <div class="panel-title">行为说明</div>
+      <ul class="note-list">
+        <li>滚动是分步进行的（每步约一屏），触底后继续观察新加载的内容，静默约 12 秒才算结束。</li>
+        <li>后台标签页仍然执行，但浏览器会限制后台定时器频率，速度会比前台慢，属于正常现象。</li>
+        <li>你一旦用鼠标滚轮、触摸或方向键手动滚动，自动滚动会立即让位停止。</li>
+        <li>页面用 <code>chrome://</code>、扩展商店等受限页面无法执行。</li>
+      </ul>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,9 +1,9 @@
-/* 媒体自适应缩放 —— 页面内脚本  v1.7.0
+/* 媒体自适应缩放 —— 页面内脚本  v1.8.0
  * 1) 把页面中的 <img> / <video> 限制在窗口大小内（等比），不改字号、不改文字排版。
  * 2) 命中「页面规则」的页面：加载后自动滚到底部（后台标签页同样执行）。
  * 3) 右下角十字彩色按钮：四向滚到边界、中间一键到底，左侧一列 + / − 直接调媒体尺寸。
- * 4) 每个按钮都能在设置页单独隐藏；双击图片/视频可看大图。
- * v1.7.0：新增放大 / 缩小媒体按钮，新增按钮显隐开关。
+ * 4) 每个按钮都能在设置页单独隐藏，按钮大小也能调；双击图片/视频可看大图。
+ * v1.8.0：后台标签页改为“一次一跳”的粗粒度滚动，不再依赖高频定时器；新增按钮大小设置。
  */
 (() => {
   'use strict';
@@ -27,6 +27,7 @@
     edgeEnabled: true,  // 边缘箭头按钮开关
     edgeOnAll: true,    // 默认所有网页都显示（自动滚动仍只对规则页生效）
     edgeOpacity: 0.7,   // 箭头透明度
+    edgeSize: 42,       // 按钮直径（px），28~64
     edgeColors: {       // 每个按钮各自颜色
       up: '#2f6bff',
       down: '#f59e0b',
@@ -35,15 +36,6 @@
       jump: '#f43f5e',   // 中间那颗：一键直达最底部
       zoomIn: '#06b6d4', // 放大媒体
       zoomOut: '#64748b' // 缩小媒体
-    },
-    edgePos: {          // 每个按钮离右边缘 / 下边缘的距离（px），Alt 拖动后记住
-      up: { right: 68, bottom: 120 },
-      down: { right: 68, bottom: 16 },
-      right: { right: 16, bottom: 68 },
-      left: { right: 120, bottom: 68 },
-      jump: { right: 68, bottom: 68 },
-      zoomIn: { right: 172, bottom: 94 },   // 十字左边单独一列，上下居中
-      zoomOut: { right: 172, bottom: 42 }
     },
     edgeShow: {         // 每个按钮是否显示，设置页可单独关掉
       up: true,
@@ -55,6 +47,25 @@
       zoomOut: true
     }
   };
+
+  const EDGE_GAP = 10;   // 按钮之间固定留 10px 空隙
+
+  /* 默认布局由按钮直径算出来，改大小后十字依然对齐、依然贴右下角 16px */
+  function sizeDefaults(size) {
+    const s = Math.min(64, Math.max(28, Number(size) || 42));
+    const u = s + EDGE_GAP;          // 一个“格”
+    const centerY = 16 + u + s / 2;  // 十字中心离底边
+    const half = u / 2;
+    return {
+      up: { right: 16 + u, bottom: 16 + 2 * u },
+      down: { right: 16 + u, bottom: 16 },
+      right: { right: 16, bottom: 16 + u },
+      left: { right: 16 + 2 * u, bottom: 16 + u },
+      jump: { right: 16 + u, bottom: 16 + u },
+      zoomIn: { right: 16 + 3 * u, bottom: Math.round(centerY + half - s / 2) },
+      zoomOut: { right: 16 + 3 * u, bottom: Math.round(centerY - half - s / 2) }
+    };
+  }
 
   const root = document.documentElement;
   let settings = Object.assign({}, DEFAULTS);
@@ -404,11 +415,14 @@
   /* ================= 自动滚动到底部 ================= */
 
   const AS = {
-    stepDelay: 320,        // 每步间隔（后台标签页会被浏览器限到 ≥1000ms）
-    stepRatio: 0.9,        // 每步前进的视口比例
-    totalBudget: 180000,   // 单次任务最长耗时
+    stepDelay: 320,        // 前台每步间隔
+    stepRatio: 0.9,        // 前台每步前进的视口比例
+    totalBudget: 180000,   // 前台单次任务最长耗时
     quietMs: 12000,        // 触底后连续无新增内容多久算“真的到底了”
-    pollMs: 1200           // 触底后检查内容是否继续加载的间隔
+    pollMs: 1200,          // 前台触底后检查内容是否继续加载的间隔
+    hiddenPoll: 1000,      // 后台每一步的间隔（会被浏览器压到 ≥1000ms）
+    hiddenQuiet: 6000,     // 后台连续 6 秒没有新内容就收工
+    hiddenBudget: 150000   // 后台单次任务最长耗时
   };
 
   let asTimer = null;
@@ -436,7 +450,9 @@
     window.addEventListener('wheel', onWheel, { capture: true, passive: true });
     window.addEventListener('touchmove', onTouch, { capture: true, passive: true });
 
+    const prevCleanup = asCleanup;
     asCleanup = () => {
+      if (prevCleanup) prevCleanup();
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('wheel', onWheel, { capture: true });
       window.removeEventListener('touchmove', onTouch, { capture: true });
@@ -466,42 +482,40 @@
     asAborted = false;
     asRunning = true;
     const startedAt = Date.now();
-    let steps = 0;
     let target = primaryScrollTarget();
     if (!target) return;                   // 这一页真的没有可滚区域
+
+    let steps = 0;
+    let lastMax = -1;          // 记录“内容长到多高”，用来判断还在不在加载
+    let quiet = 0;             // 触底后累计的静默时长
+    let hiddenMode = document.visibilityState === 'hidden';
+
+    // 用户切回前台/又切后台时，立刻换成对应的节奏，不用重启任务
+    const onVis = () => {
+      hiddenMode = document.visibilityState === 'hidden';
+      quiet = 0;
+      lastMax = -1;
+      if (!asTimer && asRunning) arm(0);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('focus', onVis);
+
+    function arm(delay) {
+      if (asAborted) return;
+      asTimer = setTimeout(tick, delay);
+    }
 
     function finish() {
       if (asRunning && target) setScrollPos(target, 'y', scrollRange(target, 'y').max);
       stopAutoScroll();
     }
 
-    function phaseWatch() {
+    function tick() {
       if (asAborted) return;
-      let lastH = (() => { const s = scrollRange(target, 'y'); return s.max + s.view; })();
-      let stable = 0;
+      asTimer = null;
 
-      const tick = () => {
-        if (asAborted) return;
-        if (Date.now() - startedAt > AS.totalBudget) { finish(); return; }
-
-        const s = scrollRange(target, 'y');
-        const h = s.max + s.view;
-        if (h > lastH + 4) {
-          lastH = h;
-          stable = 0;
-          setScrollPos(target, 'y', s.max);   // 又长出来了，继续跟到底
-        } else {
-          stable += AS.pollMs;
-          if (stable >= AS.quietMs) { finish(); return; }
-        }
-        asTimer = setTimeout(tick, AS.pollMs);
-      };
-      tick();
-    }
-
-    function phaseStep() {
-      if (asAborted) return;
-      if (Date.now() - startedAt > AS.totalBudget) { finish(); return; }
+      const budget = hiddenMode ? AS.hiddenBudget : AS.totalBudget;
+      if (Date.now() - startedAt > budget) { finish(); return; }
 
       let s = scrollRange(target, 'y');
       if (s.max <= 8) {                    // 目标失效（被替换 / 关闭），重选一次
@@ -512,19 +526,51 @@
         if (s.max <= 8) { finish(); return; }
       }
 
-      const next = Math.min(s.pos + s.view * AS.stepRatio, s.max);
-      setScrollPos(target, 'y', next);
-      steps++;
-
-      if (next >= s.max - 2 || steps > 3000) {
-        phaseWatch();
+      /* 后台标签页：定时器被浏览器限到 1 秒、5 分钟后甚至 1 分钟一次，
+         所以这里不做“一小步一小步”，每一步都直接跳到当前最底部，
+         用最少的定时器触发把懒加载内容推出来。 */
+      if (hiddenMode) {
+        setScrollPos(target, 'y', s.max);
+        if (s.max > lastMax + 4) {
+          lastMax = s.max;
+          quiet = 0;
+        } else {
+          quiet += AS.hiddenPoll;
+          if (quiet >= AS.hiddenQuiet) { finish(); return; }
+        }
+        arm(AS.hiddenPoll);
         return;
       }
-      asTimer = setTimeout(phaseStep, AS.stepDelay);
+
+      /* 前台：先分步推进，好让懒加载一点点触发出来 */
+      if (steps <= 3000 && s.pos < s.max - 2) {
+        setScrollPos(target, 'y', Math.min(s.pos + s.view * AS.stepRatio, s.max));
+        steps++;
+        arm(AS.stepDelay);
+        return;
+      }
+
+      /* 已经到底：盯着内容有没有继续长出来 */
+      if (s.max > lastMax + 4) {
+        lastMax = s.max;
+        quiet = 0;
+        setScrollPos(target, 'y', s.max);
+      } else {
+        quiet += AS.pollMs;
+        if (quiet >= AS.quietMs) { finish(); return; }
+      }
+      arm(AS.pollMs);
     }
 
     watchUserInput();
-    phaseStep();
+    const prevCleanup = asCleanup;
+    asCleanup = () => {
+      if (prevCleanup) prevCleanup();
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('focus', onVis);
+    };
+
+    tick();
   }
 
   /* ================= 四边箭头：点击滚到对应边界 ================= */
@@ -546,8 +592,9 @@
   let edgeEl = null;
   let edgeCfg = {
     edgeOpacity: EDGE_DEFAULTS.edgeOpacity,
+    edgeSize: EDGE_DEFAULTS.edgeSize,
     edgeColors: Object.assign({}, EDGE_DEFAULTS.edgeColors),
-    edgePos: JSON.parse(JSON.stringify(EDGE_DEFAULTS.edgePos)),
+    edgePos: {},                        // 只在用户 Alt 拖动后才有值，其余走默认布局
     edgeShow: Object.assign({}, EDGE_DEFAULTS.edgeShow)
   };
 
@@ -561,6 +608,7 @@
   function applyEdgeStyle(st) {
     if (st) {
       if (st.edgeOpacity !== undefined) edgeCfg.edgeOpacity = st.edgeOpacity;
+      if (st.edgeSize !== undefined) edgeCfg.edgeSize = st.edgeSize;
       if (st.edgeColors) edgeCfg.edgeColors = Object.assign({}, edgeCfg.edgeColors, st.edgeColors);
       if (st.edgePos) edgeCfg.edgePos = Object.assign({}, edgeCfg.edgePos, st.edgePos);
       if (st.edgeShow) edgeCfg.edgeShow = Object.assign({}, edgeCfg.edgeShow, st.edgeShow);
@@ -568,12 +616,14 @@
     const c = edgeCfg.edgeColors || EDGE_DEFAULTS.edgeColors;
     const d = EDGE_DEFAULTS.edgeColors;
     const op = Math.min(1, Math.max(0.1, Number(edgeCfg.edgeOpacity) || EDGE_DEFAULTS.edgeOpacity));
+    const size = Math.min(64, Math.max(28, Number(edgeCfg.edgeSize) || EDGE_DEFAULTS.edgeSize));
 
     EDGE_DIRS.forEach((item) => {
       const dir = item[0];
       root.style.setProperty(dirVar(dir), c[dir] || d[dir]);
     });
     root.style.setProperty('--maf-edge-op', String(op));
+    root.style.setProperty('--maf-edge-size', size + 'px');
   }
 
   /* 位置用 CSS 变量下发到按钮上：--maf-edge-<方向>-x / -y */
@@ -590,10 +640,11 @@
       });
     });
 
-    const pos = edgeCfg.edgePos || EDGE_DEFAULTS.edgePos;
+    const base = sizeDefaults(edgeCfg.edgeSize);
+    const saved = edgeCfg.edgePos || {};
     EDGE_DIRS.forEach((item) => {
       const dir = item[0];
-      const p = pos[dir] || EDGE_DEFAULTS.edgePos[dir];
+      const p = saved[dir] || base[dir];        // 拖过的用记下来的，没拖过的用按大小算出来的默认值
       const x = Number(p && p.right);
       const y = Number(p && p.bottom);
       target.style.setProperty(dirVar(dir, '-x'), (isFinite(x) ? x : 16) + 'px');
@@ -628,8 +679,11 @@
         if (!moved && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) moved = true;
         if (!moved) return;
 
-        const nr = Math.min(Math.max(4, baseRight - dx), Math.max(4, window.innerWidth - 46));
-        const nb = Math.min(Math.max(4, baseBottom - dy), Math.max(4, window.innerHeight - 46));
+        const size = Math.min(64, Math.max(28, Number(edgeCfg.edgeSize) || EDGE_DEFAULTS.edgeSize));
+        const limitX = Math.max(4, window.innerWidth - size - 4);
+        const limitY = Math.max(4, window.innerHeight - size - 4);
+        const nr = Math.min(Math.max(4, baseRight - dx), limitX);
+        const nb = Math.min(Math.max(4, baseBottom - dy), limitY);
 
         btn.style.setProperty(dirVar(dir, '-x'), nr + 'px');
         btn.style.setProperty(dirVar(dir, '-y'), nb + 'px');
@@ -861,6 +915,11 @@
       }
       if ('edgePos' in changes && changes.edgePos.newValue) {
         edgeCfg.edgePos = changes.edgePos.newValue;
+        applyEdgePositions(edgeEl);
+      }
+      if ('edgeSize' in changes) {
+        edgeCfg.edgeSize = changes.edgeSize.newValue;
+        applyEdgeStyle();
         applyEdgePositions(edgeEl);
       }
       if ('edgeShow' in changes && changes.edgeShow.newValue) {
