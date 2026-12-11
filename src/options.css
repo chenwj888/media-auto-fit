@@ -363,3 +363,21 @@ code {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+/* ---------- 按钮显示 / 隐藏 ---------- */
+.show-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 26px;
+}
+
+.show-grid .panel-row {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+@media (max-width: 560px) {
+  .show-grid { grid-template-columns: 1fr; }
+}

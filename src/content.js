@@ -1,10 +1,9 @@
-/* 媒体自适应缩放 —— 页面内脚本  v1.6.0
+/* 媒体自适应缩放 —— 页面内脚本  v1.7.0
  * 1) 把页面中的 <img> / <video> 限制在窗口大小内（等比），不改字号、不改文字排版。
  * 2) 命中「页面规则」的页面：加载后自动滚到底部（后台标签页同样执行）。
- * 3) 右下角十字彩色箭头：点一下滚到对应边界；中间那颗「⇊」一键直达最底部。
- * 4) 双击图片/视频可在遮罩层里看大图；可选处理 CSS 背景图。
- * v1.6.0：滚动不再只认“一个”滚动容器，而是把视口内所有可滚容器都找出来一起发力，
- *          解决后台系统“页面分块滚动”时箭头和滚到底失效的问题。
+ * 3) 右下角十字彩色按钮：四向滚到边界、中间一键到底，左侧一列 + / − 直接调媒体尺寸。
+ * 4) 每个按钮都能在设置页单独隐藏；双击图片/视频可看大图。
+ * v1.7.0：新增放大 / 缩小媒体按钮，新增按钮显隐开关。
  */
 (() => {
   'use strict';
@@ -28,19 +27,32 @@
     edgeEnabled: true,  // 边缘箭头按钮开关
     edgeOnAll: true,    // 默认所有网页都显示（自动滚动仍只对规则页生效）
     edgeOpacity: 0.7,   // 箭头透明度
-    edgeColors: {       // 五个按钮各自颜色
+    edgeColors: {       // 每个按钮各自颜色
       up: '#2f6bff',
       down: '#f59e0b',
       left: '#a855f7',
       right: '#10b981',
-      jump: '#f43f5e'   // 中间那颗：一键直达最底部
+      jump: '#f43f5e',   // 中间那颗：一键直达最底部
+      zoomIn: '#06b6d4', // 放大媒体
+      zoomOut: '#64748b' // 缩小媒体
     },
     edgePos: {          // 每个按钮离右边缘 / 下边缘的距离（px），Alt 拖动后记住
       up: { right: 68, bottom: 120 },
       down: { right: 68, bottom: 16 },
       right: { right: 16, bottom: 68 },
       left: { right: 120, bottom: 68 },
-      jump: { right: 68, bottom: 68 }
+      jump: { right: 68, bottom: 68 },
+      zoomIn: { right: 172, bottom: 94 },   // 十字左边单独一列，上下居中
+      zoomOut: { right: 172, bottom: 42 }
+    },
+    edgeShow: {         // 每个按钮是否显示，设置页可单独关掉
+      up: true,
+      down: true,
+      left: true,
+      right: true,
+      jump: true,
+      zoomIn: true,
+      zoomOut: true
     }
   };
 
@@ -522,15 +534,28 @@
     ['right', '到最右侧'],
     ['down', '到底部'],
     ['left', '到最左侧'],
-    ['jump', '立即到底部']
+    ['jump', '立即到底部'],
+    ['zoomIn', '放大媒体'],
+    ['zoomOut', '缩小媒体']
   ];
+
+  /* zoomIn → zoom-in：CSS 类名与变量名统一用连字符形式 */
+  const dirClass = (dir) => String(dir).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+  const dirVar = (dir, tail) => '--maf-edge-' + dirClass(dir) + (tail || '');
 
   let edgeEl = null;
   let edgeCfg = {
     edgeOpacity: EDGE_DEFAULTS.edgeOpacity,
     edgeColors: Object.assign({}, EDGE_DEFAULTS.edgeColors),
-    edgePos: JSON.parse(JSON.stringify(EDGE_DEFAULTS.edgePos))
+    edgePos: JSON.parse(JSON.stringify(EDGE_DEFAULTS.edgePos)),
+    edgeShow: Object.assign({}, EDGE_DEFAULTS.edgeShow)
   };
+
+  /* 这个按钮该不该显示（没存过的方向默认显示） */
+  function isShown(dir) {
+    const m = edgeCfg.edgeShow || {};
+    return m[dir] !== false;
+  }
 
   /* 把颜色和透明度写到根元素的 CSS 变量上，改设置立即生效 */
   function applyEdgeStyle(st) {
@@ -538,16 +563,16 @@
       if (st.edgeOpacity !== undefined) edgeCfg.edgeOpacity = st.edgeOpacity;
       if (st.edgeColors) edgeCfg.edgeColors = Object.assign({}, edgeCfg.edgeColors, st.edgeColors);
       if (st.edgePos) edgeCfg.edgePos = Object.assign({}, edgeCfg.edgePos, st.edgePos);
+      if (st.edgeShow) edgeCfg.edgeShow = Object.assign({}, edgeCfg.edgeShow, st.edgeShow);
     }
     const c = edgeCfg.edgeColors || EDGE_DEFAULTS.edgeColors;
     const d = EDGE_DEFAULTS.edgeColors;
     const op = Math.min(1, Math.max(0.1, Number(edgeCfg.edgeOpacity) || EDGE_DEFAULTS.edgeOpacity));
 
-    root.style.setProperty('--maf-edge-up', c.up || d.up);
-    root.style.setProperty('--maf-edge-down', c.down || d.down);
-    root.style.setProperty('--maf-edge-left', c.left || d.left);
-    root.style.setProperty('--maf-edge-right', c.right || d.right);
-    root.style.setProperty('--maf-edge-jump', c.jump || d.jump);
+    EDGE_DIRS.forEach((item) => {
+      const dir = item[0];
+      root.style.setProperty(dirVar(dir), c[dir] || d[dir]);
+    });
     root.style.setProperty('--maf-edge-op', String(op));
   }
 
@@ -560,8 +585,8 @@
     target.querySelectorAll('.maf-edge-btn').forEach((b) => {
       EDGE_DIRS.forEach((item) => {
         const d = item[0];
-        b.style.removeProperty('--maf-edge-' + d + '-x');
-        b.style.removeProperty('--maf-edge-' + d + '-y');
+        b.style.removeProperty(dirVar(d, '-x'));
+        b.style.removeProperty(dirVar(d, '-y'));
       });
     });
 
@@ -571,8 +596,8 @@
       const p = pos[dir] || EDGE_DEFAULTS.edgePos[dir];
       const x = Number(p && p.right);
       const y = Number(p && p.bottom);
-      target.style.setProperty('--maf-edge-' + dir + '-x', (isFinite(x) ? x : 16) + 'px');
-      target.style.setProperty('--maf-edge-' + dir + '-y', (isFinite(y) ? y : 16) + 'px');
+      target.style.setProperty(dirVar(dir, '-x'), (isFinite(x) ? x : 16) + 'px');
+      target.style.setProperty(dirVar(dir, '-y'), (isFinite(y) ? y : 16) + 'px');
     });
   }
 
@@ -606,8 +631,8 @@
         const nr = Math.min(Math.max(4, baseRight - dx), Math.max(4, window.innerWidth - 46));
         const nb = Math.min(Math.max(4, baseBottom - dy), Math.max(4, window.innerHeight - 46));
 
-        btn.style.setProperty('--maf-edge-' + dir + '-x', nr + 'px');
-        btn.style.setProperty('--maf-edge-' + dir + '-y', nb + 'px');
+        btn.style.setProperty(dirVar(dir, '-x'), nr + 'px');
+        btn.style.setProperty(dirVar(dir, '-y'), nb + 'px');
         btn.__mafPos = { right: Math.round(nr), bottom: Math.round(nb) };
       };
 
@@ -663,6 +688,20 @@
     });
   }
 
+  /* 放大 / 缩小：直接调媒体的最大尺寸百分比（50%~100%），不改网页字号 */
+  function stepMediaScale(step) {
+    const cur = Math.min(1, Math.max(0.5, Number(settings.scale) || DEFAULTS.scale));
+    const next = Math.min(1, Math.max(0.5, Math.round((cur + step) * 100) / 100));
+    if (next === cur) {
+      toast(step > 0 ? '已经是最大 100%' : '已经是最小 50%');
+      return;
+    }
+    settings.scale = next;
+    applySettings();
+    try { chrome.storage.sync.set({ scale: next }); } catch (e) { /* ignore */ }
+    toast('媒体尺寸 ' + Math.round(next * 100) + '%');
+  }
+
   function mountEdgeNav() {
     if (window.top !== window.self) return;   // 只在顶层窗口显示
     if (edgeEl && edgeEl.isConnected) return;
@@ -676,22 +715,32 @@
     // 指向右侧的折线，靠 CSS 旋转成四个方向；中间那颗「⇊」单独一个图标
     const chevron = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5l7.5 7.5L9 19.5"/></svg>';
     const dblDown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5l7 6 7-6"/><path d="M5 12.5l7 6 7-6"/></svg>';
+    const plusIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
+    const minusIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
 
     EDGE_DIRS.forEach((item) => {
       const dir = item[0];
       const label = item[1];
+      if (!isShown(dir)) return;          // 设置页关掉的按钮不挂载
+
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'maf-edge-btn maf-edge-' + dir;
+      btn.className = 'maf-edge-btn maf-edge-btn--' + dirClass(dir);
       btn.title = label;
       btn.setAttribute('aria-label', label);
-      btn.innerHTML = dir === 'jump' ? dblDown : chevron;
+      if (dir === 'jump') btn.innerHTML = dblDown;
+      else if (dir === 'zoomIn') btn.innerHTML = plusIco;
+      else if (dir === 'zoomOut') btn.innerHTML = minusIco;
+      else btn.innerHTML = chevron;
+
       btn.title = (dir === 'jump' ? label + '（不用等动画）' : label) + ' · 按住 Alt 可拖动位置';
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         if (e.altKey || btn.dataset.dragged) return;
         if (dir === 'jump') jumpToBottom();
+        else if (dir === 'zoomIn') stepMediaScale(0.05);
+        else if (dir === 'zoomOut') stepMediaScale(-0.05);
         else scrollToBoundary(dir);
       });
       enableEdgeDrag(btn, dir);
@@ -813,6 +862,11 @@
       if ('edgePos' in changes && changes.edgePos.newValue) {
         edgeCfg.edgePos = changes.edgePos.newValue;
         applyEdgePositions(edgeEl);
+      }
+      if ('edgeShow' in changes && changes.edgeShow.newValue) {
+        edgeCfg.edgeShow = Object.assign({}, edgeCfg.edgeShow, changes.edgeShow.newValue);
+        unmountEdgeNav();
+        updateEdgeNav();           // 按新的显隐重新挂载
       }
     });
   } catch (e) { /* ignore */ }

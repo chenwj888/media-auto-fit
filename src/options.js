@@ -1,4 +1,4 @@
-/* 自动滚动规则 + 边缘箭头 —— 设置页逻辑  v1.6.0 */
+/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.7.0 */
 
 const AS_DEFAULTS = { asEnabled: true, asRules: [] };
 
@@ -7,7 +7,9 @@ const DEFAULT_COLORS = {
   down: '#f59e0b',
   left: '#a855f7',
   right: '#10b981',
-  jump: '#f43f5e'
+  jump: '#f43f5e',
+  zoomIn: '#06b6d4',
+  zoomOut: '#64748b'
 };
 
 const DEFAULT_POS = {
@@ -15,7 +17,19 @@ const DEFAULT_POS = {
   down: { right: 68, bottom: 16 },
   right: { right: 16, bottom: 68 },
   left: { right: 120, bottom: 68 },
-  jump: { right: 68, bottom: 68 }
+  jump: { right: 68, bottom: 68 },
+  zoomIn: { right: 172, bottom: 94 },
+  zoomOut: { right: 172, bottom: 42 }
+};
+
+const DEFAULT_SHOW = {
+  up: true,
+  down: true,
+  left: true,
+  right: true,
+  jump: true,
+  zoomIn: true,
+  zoomOut: true
 };
 
 const EDGE_DEFAULTS = {
@@ -23,7 +37,8 @@ const EDGE_DEFAULTS = {
   edgeOnAll: true,
   edgeOpacity: 0.7,
   edgeColors: DEFAULT_COLORS,
-  edgePos: DEFAULT_POS
+  edgePos: DEFAULT_POS,
+  edgeShow: DEFAULT_SHOW
 };
 
 const el = {
@@ -35,10 +50,20 @@ const el = {
   colorLeft: document.getElementById('colorLeft'),
   colorRight: document.getElementById('colorRight'),
   colorJump: document.getElementById('colorJump'),
+  colorZoomIn: document.getElementById('colorZoomIn'),
+  colorZoomOut: document.getElementById('colorZoomOut'),
   edgeOpacity: document.getElementById('edgeOpacity'),
   opVal: document.getElementById('opVal'),
   resetColors: document.getElementById('resetColors'),
   resetPos: document.getElementById('resetPos'),
+  resetShow: document.getElementById('resetShow'),
+  showUp: document.getElementById('showUp'),
+  showDown: document.getElementById('showDown'),
+  showLeft: document.getElementById('showLeft'),
+  showRight: document.getElementById('showRight'),
+  showJump: document.getElementById('showJump'),
+  showZoomIn: document.getElementById('showZoomIn'),
+  showZoomOut: document.getElementById('showZoomOut'),
   patternInput: document.getElementById('patternInput'),
   addBtn: document.getElementById('addBtn'),
   errorBox: document.getElementById('errorBox'),
@@ -55,7 +80,8 @@ let state = {
   edgeOnAll: true,
   edgeOpacity: 0.7,
   edgeColors: Object.assign({}, DEFAULT_COLORS),
-  edgePos: JSON.parse(JSON.stringify(DEFAULT_POS))
+  edgePos: JSON.parse(JSON.stringify(DEFAULT_POS)),
+  edgeShow: Object.assign({}, DEFAULT_SHOW)
 };
 
 /* ---------- 读写 ---------- */
@@ -69,6 +95,7 @@ async function load() {
   state.edgeOpacity = typeof stored.edgeOpacity === 'number' ? stored.edgeOpacity : 0.7;
   state.edgeColors = Object.assign({}, DEFAULT_COLORS, stored.edgeColors || {});
   state.edgePos = Object.assign({}, DEFAULT_POS, stored.edgePos || {});
+  state.edgeShow = Object.assign({}, DEFAULT_SHOW, stored.edgeShow || {});
   render();
 }
 
@@ -80,7 +107,8 @@ function persist() {
     edgeOnAll: state.edgeOnAll,
     edgeOpacity: state.edgeOpacity,
     edgeColors: state.edgeColors,
-    edgePos: state.edgePos
+    edgePos: state.edgePos,
+    edgeShow: state.edgeShow
   });
 }
 
@@ -111,6 +139,16 @@ function render() {
   el.colorLeft.value = state.edgeColors.left;
   el.colorRight.value = state.edgeColors.right;
   el.colorJump.value = state.edgeColors.jump;
+  el.colorZoomIn.value = state.edgeColors.zoomIn;
+  el.colorZoomOut.value = state.edgeColors.zoomOut;
+
+  el.showUp.checked = state.edgeShow.up !== false;
+  el.showDown.checked = state.edgeShow.down !== false;
+  el.showLeft.checked = state.edgeShow.left !== false;
+  el.showRight.checked = state.edgeShow.right !== false;
+  el.showJump.checked = state.edgeShow.jump !== false;
+  el.showZoomIn.checked = state.edgeShow.zoomIn !== false;
+  el.showZoomOut.checked = state.edgeShow.zoomOut !== false;
 
   el.edgeOpacity.value = Math.round(state.edgeOpacity * 100);
   paintRange();
@@ -224,7 +262,9 @@ el.edgeOnAll.addEventListener('change', () => {
   ['colorDown', 'down'],
   ['colorLeft', 'left'],
   ['colorRight', 'right'],
-  ['colorJump', 'jump']
+  ['colorJump', 'jump'],
+  ['colorZoomIn', 'zoomIn'],
+  ['colorZoomOut', 'zoomOut']
 ].forEach((pair) => {
   const input = el[pair[0]];
   const key = pair[1];
@@ -252,6 +292,32 @@ el.resetPos.addEventListener('click', () => {
   state.edgePos = JSON.parse(JSON.stringify(DEFAULT_POS));
   persist();
   message('箭头已回到右下角默认位置', true);
+});
+
+/* 按钮显隐 */
+[
+  ['showUp', 'up'],
+  ['showDown', 'down'],
+  ['showLeft', 'left'],
+  ['showRight', 'right'],
+  ['showJump', 'jump'],
+  ['showZoomIn', 'zoomIn'],
+  ['showZoomOut', 'zoomOut']
+].forEach((pair) => {
+  const input = el[pair[0]];
+  const key = pair[1];
+  input.addEventListener('change', () => {
+    state.edgeShow[key] = input.checked;
+    persist();
+    message(input.checked ? '已显示该按钮' : '已隐藏该按钮', true);
+  });
+});
+
+el.resetShow.addEventListener('click', () => {
+  state.edgeShow = Object.assign({}, DEFAULT_SHOW);
+  persist();
+  render();
+  message('所有按钮已恢复显示', true);
 });
 
 el.clearBtn.addEventListener('click', () => {

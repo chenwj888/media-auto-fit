@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "媒体自适应缩放",
-  "version": "1.6.0",
-  "description": "网页图片、视频自适应窗口；右下角十字箭头一键跳到边界（自动识别页内分块滚动区），中间按钮立即到底，Alt 拖动移位；指定网址打开自动滚到底。",
+  "version": "1.7.0",
+  "description": "网页图片、视频自适应窗口；右下角十字按钮一键跳到边界（自动识别页内分块滚动区），中间立即到底，左侧一列 +/− 直接调媒体尺寸，每个按钮可单独隐藏，Alt 拖动移位；指定网址打开自动滚到底。",
   "minimum_chrome_version": "102",
   "permissions": ["storage", "scripting", "activeTab"],
   "host_permissions": ["<all_urls>"],
