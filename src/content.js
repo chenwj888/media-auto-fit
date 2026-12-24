@@ -1,9 +1,10 @@
-/* 媒体自适应缩放 —— 页面内脚本  v1.11.0
+/* 媒体自适应缩放 —— 页面内脚本  v1.12.0
  * 1) 把页面中的 <img> / <video> 限制在窗口大小内（等比），不改字号、不改文字排版。
  * 2) 命中「页面规则」的页面：加载后自动滚到底部（后台标签页同样执行）。
  * 3) 右下角彩色按钮：四向滚到边界、⇊ 一键到底、+ / − 直接调媒体尺寸。
  * 4) 每个按钮都能单独隐藏，大小可调；Alt 拖动后自动对齐网格并记住位置。
  * v1.11.0：新增站点排除名单（只停箭头，不影响自动滚到底）；整组按钮向左、向上各移约 1cm。
+ * v1.12.0：按钮组新增 × 关闭按钮，点击后把当前站点加入排除名单，整组按钮在此网站持久隐藏。
  */
 (() => {
   'use strict';
@@ -26,7 +27,7 @@
   const EDGE_DEFAULTS = {
     edgeEnabled: true,  // 边缘箭头按钮开关
     edgeOnAll: true,    // 默认所有网页都显示（自动滚动仍只对规则页生效）
-    exRules: [],        // 箭头排除名单：命中后本页不显示箭头（不影响自动滚到底）
+    exRules: [],        // 站点排除名单：命中后本页不显示按钮组（不影响自动滚到底）
     edgeOpacity: 0.7,   // 箭头透明度
     edgeSize: 42,       // 按钮直径（px），28~64
     edgeSnap: true,     // Alt 拖动松手后自动吸附到网格
@@ -39,7 +40,8 @@
       right: '#10b981',
       jump: '#f43f5e',   // 一键直达最底部
       zoomIn: '#06b6d4', // 放大媒体
-      zoomOut: '#64748b' // 缩小媒体
+      zoomOut: '#64748b', // 缩小媒体
+      close: '#94a3b8'    // × 关闭：隐藏此网站全部按钮
     },
     edgeShow: {         // 每个按钮是否显示，设置页可单独关掉
       up: true,
@@ -75,7 +77,8 @@
       down: cell(3, 2),      // 中右
       zoomOut: cell(1, 1),   // 左下
       zoomIn: cell(2, 1),    // 中下
-      jump: cell(3, 1)       // 右下
+      jump: cell(3, 1),      // 右下
+      close: cell(1, 3)      // 左上：× 关闭
     };
   }
 
@@ -594,7 +597,8 @@
     ['left', '到最左侧'],
     ['jump', '立即到底部'],
     ['zoomIn', '放大媒体'],
-    ['zoomOut', '缩小媒体']
+    ['zoomOut', '缩小媒体'],
+    ['close', '隐藏此网站全部按钮']
   ];
 
   /* zoomIn → zoom-in：CSS 类名与变量名统一用连字符形式 */
@@ -642,8 +646,9 @@
     };
   }
 
-  /* 这个按钮该不该显示（没存过的方向默认显示） */
+  /* 这个按钮该不该显示（没存过的方向默认显示；× 关闭按钮始终保留） */
   function isShown(dir) {
+    if (dir === 'close') return true;
     const m = edgeCfg.edgeShow || {};
     return m[dir] !== false;
   }
@@ -814,6 +819,32 @@
     toast('媒体尺寸 ' + Math.round(next * 100) + '%');
   }
 
+  /* 把当前网址转成站点通配规则（与弹窗「加入当前网站」同一套口径） */
+  function sitePatternOf(url) {
+    try {
+      const u = new URL(url);
+      if (!/^https?:$/.test(u.protocol)) return null;
+      const host = u.hostname.replace(/^www\./, '');
+      return host ? `*${host}/*` : null;
+    } catch (e) { return null; }
+  }
+
+  /* × 关闭：把当前站点加入排除名单，整组按钮在此网站持久隐藏（自动滚到底不受影响） */
+  function excludeCurrentSite() {
+    const pattern = sitePatternOf(location.href);
+    if (!pattern) { toast('当前页面无法排除（仅支持 http/https 网站）'); return; }
+    try {
+      chrome.storage.sync.get({ exRules: [] }, (st) => {
+        const rules = Array.isArray(st.exRules) ? st.exRules.slice() : [];
+        if (!rules.some((r) => r && r.p === pattern)) rules.push({ p: pattern, on: true });
+        chrome.storage.sync.set({ exRules: rules }, () => {
+          unmountEdgeNav();
+          toast('已在此网站隐藏全部按钮，可在设置页「排除名单」中恢复');
+        });
+      });
+    } catch (e) { /* ignore */ }
+  }
+
   function mountEdgeNav() {
     if (window.top !== window.self) return;   // 只在顶层窗口显示
     if (edgeEl && edgeEl.isConnected) return;
@@ -829,6 +860,7 @@
     const dblDown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5l7 6 7-6"/><path d="M5 12.5l7 6 7-6"/></svg>';
     const plusIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
     const minusIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+    const closeIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>';
 
     EDGE_DIRS.forEach((item) => {
       const dir = item[0];
@@ -843,14 +875,16 @@
       if (dir === 'jump') btn.innerHTML = dblDown;
       else if (dir === 'zoomIn') btn.innerHTML = plusIco;
       else if (dir === 'zoomOut') btn.innerHTML = minusIco;
+      else if (dir === 'close') btn.innerHTML = closeIco;
       else btn.innerHTML = chevron;
 
-      btn.title = (dir === 'jump' ? label + '（不用等动画）' : label) + ' · 按住 Alt 可拖动位置';
+      btn.title = (dir === 'jump' ? label + '（不用等动画）' : label) + (dir === 'close' ? '' : ' · 按住 Alt 可拖动位置');
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         if (e.altKey || btn.dataset.dragged) return;
-        if (dir === 'jump') jumpToBottom();
+        if (dir === 'close') excludeCurrentSite();
+        else if (dir === 'jump') jumpToBottom();
         else if (dir === 'zoomIn') stepMediaScale(0.05);
         else if (dir === 'zoomOut') stepMediaScale(-0.05);
         else scrollToBoundary(dir);

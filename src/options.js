@@ -1,4 +1,4 @@
-/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.11.0 */
+/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.12.0 */
 
 const AS_DEFAULTS = { asEnabled: true, asRules: [] };
 
@@ -12,7 +12,8 @@ const DEFAULT_COLORS = {
   right: '#10b981',
   jump: '#f43f5e',
   zoomIn: '#06b6d4',
-  zoomOut: '#64748b'
+  zoomOut: '#64748b',
+  close: '#94a3b8'
 };
 
 const DEFAULT_SHOW = {
@@ -59,7 +60,8 @@ function sizeDefaults(size) {
     down: cell(3, 2, s),
     zoomOut: cell(1, 1, s),
     zoomIn: cell(2, 1, s),
-    jump: cell(3, 1, s)
+    jump: cell(3, 1, s),
+    close: cell(1, 3, s)
   };
 }
 

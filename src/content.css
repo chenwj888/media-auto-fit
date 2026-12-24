@@ -195,6 +195,15 @@ html.maf-on.maf-bg [data-maf-bg] {
   background-color: var(--maf-edge-zoom-out, #64748b) !important;
 }
 
+/* 左上：× 关闭按钮（隐藏此网站全部按钮） */
+.maf-edge .maf-edge-btn--close {
+  right: var(--maf-edge-close-x, 158px) !important;
+  bottom: var(--maf-edge-close-y, 158px) !important;
+  top: auto !important;
+  left: auto !important;
+  background-color: var(--maf-edge-close, #94a3b8) !important;
+}
+
 /* ---------- 轻提示 ---------- */
 .maf-toast {
   position: fixed !important;
@@ -263,5 +272,9 @@ html.maf-on.maf-bg [data-maf-bg] {
   .maf-edge .maf-edge-btn--zoom-out {
     right: var(--maf-edge-zoom-out-x, 158px) !important;
     bottom: var(--maf-edge-zoom-out-y, 54px) !important;
+  }
+  .maf-edge .maf-edge-btn--close {
+    right: var(--maf-edge-close-x, 158px) !important;
+    bottom: var(--maf-edge-close-y, 158px) !important;
   }
 }
