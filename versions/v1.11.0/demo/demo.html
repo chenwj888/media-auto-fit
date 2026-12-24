@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>媒体自适应缩放 · 测试页</title>
+<style>
+  body {
+    margin: 0;
+    padding: 24px 32px 80px;
+    font: 16px/1.9 "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #222;
+    background: #fff;
+  }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 40px 0 10px; padding-left: 10px; border-left: 4px solid #2f6bff; }
+  p  { max-width: 860px; color: #444; }
+  .note { color: #777; font-size: 14px; }
+  .frame { border: 1px dashed #ccd3e0; padding: 10px; margin-top: 10px; }
+  .icon-row { display: flex; align-items: center; gap: 16px; }
+  .bg-box {
+    height: 900px;
+    width: 100%;
+    background-image: url("test-2400x1600.jpg");
+    background-size: cover;
+    background-position: center;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<h1>媒体自适应缩放 · 测试页</h1>
+<p class="note">开启扩展后对照查看：下面的大图、视频应该被限制在窗口大小内等比显示；小图标保持原样；正文文字字号不受影响。</p>
+
+<h2>1. 超大图片（2400 × 1600）</h2>
+<p>未开启扩展时，这张图会横向溢出、出现滚动条；开启后会等比缩到窗口内。</p>
+<div class="frame">
+  <img src="test-2400x1600.jpg" alt="测试大图 2400x1600">
+</div>
+
+<h2>2. 小图标（64 × 64，不应被放大）</h2>
+<div class="frame icon-row">
+  <img src="icons-preview-64.png" width="64" height="64" alt="小图标">
+  <span>左侧小图标保持 64px，不会被拉伸成窗口大小。</span>
+</div>
+
+<h2>3. 视频（1280 × 720）</h2>
+<p class="note">视频源为在线示例，离线时只显示播放器空框，不影响尺寸验证。</p>
+<div class="frame">
+  <video controls preload="metadata" width="1280" height="720" poster="test-2400x1600.jpg">
+    <source src="https://media.w3.org/2010/05/sintel/trailer.mp4" type="video/mp4">
+    <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+  </video>
+</div>
+
+<h2>4. CSS 背景图（默认不处理，需勾选开关）</h2>
+<p>这块区域用 2400×1600 的图作背景，高度 900px。勾选“处理 CSS 背景图”后，会改为完整显示（contain）。</p>
+<div class="bg-box"></div>
+
+<h2>5. 正文文字（不应变化）</h2>
+<p>这一段的字号、行高、段落宽度都不应该因为扩展而改变。扩展只对 img、video 元素设置最大宽高约束，不修改根字号，因此页面上的文字排版保持原样。如果你发现文字变小或变大，说明和浏览器的“页面缩放”功能混淆了——那是 Ctrl + 加减号的效果，本扩展不会触发。</p>
+<p>重复一段文字用于对照：智能缩放图像与视频的核心思路，是给媒体元素加上 max-width 与 max-height 的上限，浏览器会按原始宽高比等比缩放，绝不会把画面压扁或拉长。</p>
+
+</body>
+</html>

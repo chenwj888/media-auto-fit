@@ -1,4 +1,4 @@
-/* 媒体自适应缩放 —— 页面内样式
+﻿/* 媒体自适应缩放 —— 页面内样式
    只约束 img / video 的最大尺寸，不改变字号与文字排版 */
 
 html.maf-on img,
@@ -137,32 +137,32 @@ html.maf-on.maf-bg [data-maf-bg] {
 /* 位置：默认贴右下角排成 3 列网格（. . ↑ / ← → ↓ / − ＋ ⇊），空格不占位
    下面写的是 v1.10.0 默认布局在 42px 下的静态兜底值，实际位置由 JS 变量覆盖 */
 .maf-edge .maf-edge-btn--up {
-  right: var(--maf-edge-up-x, 16px) !important;
-  bottom: var(--maf-edge-up-y, 120px) !important;
+  right: var(--maf-edge-up-x, 54px) !important;
+  bottom: var(--maf-edge-up-y, 158px) !important;
   top: auto !important;
   left: auto !important;
   background-color: var(--maf-edge-up, #2f6bff) !important;
 }
 
 .maf-edge .maf-edge-btn--down {
-  right: var(--maf-edge-down-x, 16px) !important;
-  bottom: var(--maf-edge-down-y, 68px) !important;
+  right: var(--maf-edge-down-x, 54px) !important;
+  bottom: var(--maf-edge-down-y, 106px) !important;
   top: auto !important;
   left: auto !important;
   background-color: var(--maf-edge-down, #f59e0b) !important;
 }
 
 .maf-edge .maf-edge-btn--right {
-  right: var(--maf-edge-right-x, 68px) !important;
-  bottom: var(--maf-edge-right-y, 68px) !important;
+  right: var(--maf-edge-right-x, 106px) !important;
+  bottom: var(--maf-edge-right-y, 106px) !important;
   top: auto !important;
   left: auto !important;
   background-color: var(--maf-edge-right, #10b981) !important;
 }
 
 .maf-edge .maf-edge-btn--left {
-  right: var(--maf-edge-left-x, 120px) !important;
-  bottom: var(--maf-edge-left-y, 68px) !important;
+  right: var(--maf-edge-left-x, 158px) !important;
+  bottom: var(--maf-edge-left-y, 106px) !important;
   top: auto !important;
   left: auto !important;
   background-color: var(--maf-edge-left, #a855f7) !important;
@@ -170,8 +170,8 @@ html.maf-on.maf-bg [data-maf-bg] {
 
 /* 中下一格：一键直达最底部（不带动画，懒加载内容也一并推到底） */
 .maf-edge .maf-edge-btn--jump {
-  right: var(--maf-edge-jump-x, 16px) !important;
-  bottom: var(--maf-edge-jump-y, 16px) !important;
+  right: var(--maf-edge-jump-x, 54px) !important;
+  bottom: var(--maf-edge-jump-y, 54px) !important;
   top: auto !important;
   left: auto !important;
   background-color: var(--maf-edge-jump, #f43f5e) !important;
@@ -180,16 +180,16 @@ html.maf-on.maf-bg [data-maf-bg] {
 
 /* 放大：中下；缩小：左下 */
 .maf-edge .maf-edge-btn--zoom-in {
-  right: var(--maf-edge-zoom-in-x, 68px) !important;
-  bottom: var(--maf-edge-zoom-in-y, 16px) !important;
+  right: var(--maf-edge-zoom-in-x, 106px) !important;
+  bottom: var(--maf-edge-zoom-in-y, 54px) !important;
   top: auto !important;
   left: auto !important;
   background-color: var(--maf-edge-zoom-in, #06b6d4) !important;
 }
 
 .maf-edge .maf-edge-btn--zoom-out {
-  right: var(--maf-edge-zoom-out-x, 120px) !important;
-  bottom: var(--maf-edge-zoom-out-y, 16px) !important;
+  right: var(--maf-edge-zoom-out-x, 158px) !important;
+  bottom: var(--maf-edge-zoom-out-y, 54px) !important;
   top: auto !important;
   left: auto !important;
   background-color: var(--maf-edge-zoom-out, #64748b) !important;
@@ -237,31 +237,31 @@ html.maf-on.maf-bg [data-maf-bg] {
 @media (max-width: 720px) {
   /* 窄屏只把边距收窄到 14px，网格关系不变；实际位置仍由 JS 下发的变量决定 */
   .maf-edge .maf-edge-btn--up {
-    right: var(--maf-edge-up-x, 14px) !important;
-    bottom: var(--maf-edge-up-y, 118px) !important;
+    right: var(--maf-edge-up-x, 54px) !important;
+    bottom: var(--maf-edge-up-y, 158px) !important;
   }
   .maf-edge .maf-edge-btn--down {
-    right: var(--maf-edge-down-x, 14px) !important;
-    bottom: var(--maf-edge-down-y, 66px) !important;
+    right: var(--maf-edge-down-x, 54px) !important;
+    bottom: var(--maf-edge-down-y, 106px) !important;
   }
   .maf-edge .maf-edge-btn--left {
-    right: var(--maf-edge-left-x, 118px) !important;
-    bottom: var(--maf-edge-left-y, 66px) !important;
+    right: var(--maf-edge-left-x, 158px) !important;
+    bottom: var(--maf-edge-left-y, 106px) !important;
   }
   .maf-edge .maf-edge-btn--right {
-    right: var(--maf-edge-right-x, 66px) !important;
-    bottom: var(--maf-edge-right-y, 66px) !important;
+    right: var(--maf-edge-right-x, 106px) !important;
+    bottom: var(--maf-edge-right-y, 106px) !important;
   }
   .maf-edge .maf-edge-btn--jump {
-    right: var(--maf-edge-jump-x, 14px) !important;
-    bottom: var(--maf-edge-jump-y, 14px) !important;
+    right: var(--maf-edge-jump-x, 54px) !important;
+    bottom: var(--maf-edge-jump-y, 54px) !important;
   }
   .maf-edge .maf-edge-btn--zoom-in {
-    right: var(--maf-edge-zoom-in-x, 66px) !important;
-    bottom: var(--maf-edge-zoom-in-y, 14px) !important;
+    right: var(--maf-edge-zoom-in-x, 106px) !important;
+    bottom: var(--maf-edge-zoom-in-y, 54px) !important;
   }
   .maf-edge .maf-edge-btn--zoom-out {
-    right: var(--maf-edge-zoom-out-x, 118px) !important;
-    bottom: var(--maf-edge-zoom-out-y, 14px) !important;
+    right: var(--maf-edge-zoom-out-x, 158px) !important;
+    bottom: var(--maf-edge-zoom-out-y, 54px) !important;
   }
 }

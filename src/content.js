@@ -1,9 +1,9 @@
-/* 媒体自适应缩放 —— 页面内脚本  v1.10.0
+/* 媒体自适应缩放 —— 页面内脚本  v1.11.0
  * 1) 把页面中的 <img> / <video> 限制在窗口大小内（等比），不改字号、不改文字排版。
  * 2) 命中「页面规则」的页面：加载后自动滚到底部（后台标签页同样执行）。
  * 3) 右下角彩色按钮：四向滚到边界、⇊ 一键到底、+ / − 直接调媒体尺寸。
  * 4) 每个按钮都能单独隐藏，大小可调；Alt 拖动后自动对齐网格并记住位置。
- * v1.10.0：默认布局按新图重排；拖动自动吸附；位置改为可靠持久化；新增「保存当前设置为默认」。
+ * v1.11.0：新增站点排除名单（只停箭头，不影响自动滚到底）；整组按钮向左、向上各移约 1cm。
  */
 (() => {
   'use strict';
@@ -26,6 +26,7 @@
   const EDGE_DEFAULTS = {
     edgeEnabled: true,  // 边缘箭头按钮开关
     edgeOnAll: true,    // 默认所有网页都显示（自动滚动仍只对规则页生效）
+    exRules: [],        // 箭头排除名单：命中后本页不显示箭头（不影响自动滚到底）
     edgeOpacity: 0.7,   // 箭头透明度
     edgeSize: 42,       // 按钮直径（px），28~64
     edgeSnap: true,     // Alt 拖动松手后自动吸附到网格
@@ -52,7 +53,7 @@
   };
 
   const EDGE_GAP = 10;   // 按钮之间固定留 10px 空隙
-  const EDGE_MARGIN = 16; // 离屏幕右 / 下边缘的距离
+  const EDGE_MARGIN = 54; // 离屏幕右 / 下边缘的距离（16px 基础 + 约 1cm ≈ 38px，整体向左、向上收）
 
   /* 默认布局由按钮直径算出来：右下角 3×3 网格
    *   ·    ·    ↑      右上 = 回顶部
@@ -627,7 +628,7 @@
     return out;
   }
 
-  /* 把落点吸附到「16px 边距 + 直径 + 10px 间隙」这套网格上，保证和其他按钮对齐 */
+  /* 把落点吸附到「54px 边距 + 直径 + 10px 间隙」这套网格上，保证和其他按钮对齐 */
   function snapToGrid(right, bottom, size) {
     const s = clampSize(size);
     const u = s + EDGE_GAP;
@@ -692,8 +693,8 @@
       const p = saved[dir] || base[dir];        // 拖过的用记下来的，没拖过的用默认 / 自定义默认
       const x = Number(p && p.right);
       const y = Number(p && p.bottom);
-      target.style.setProperty(dirVar(dir, '-x'), (isFinite(x) ? x : 16) + 'px');
-      target.style.setProperty(dirVar(dir, '-y'), (isFinite(y) ? y : 16) + 'px');
+      target.style.setProperty(dirVar(dir, '-x'), (isFinite(x) ? x : EDGE_MARGIN) + 'px');
+      target.style.setProperty(dirVar(dir, '-y'), (isFinite(y) ? y : EDGE_MARGIN) + 'px');
     });
   }
 
@@ -891,9 +892,10 @@
     try {
       chrome.storage.sync.get(Object.assign({}, AS_DEFAULTS, EDGE_DEFAULTS), (st) => {
         const hit = rulesHit(st.asRules, location.href);
+        const excluded = rulesHit(st.exRules, location.href);
         applyEdgeStyle(st);
 
-        if (st.edgeEnabled !== false && (st.edgeOnAll || hit)) mountEdgeNav();
+        if (st.edgeEnabled !== false && !excluded && (st.edgeOnAll || hit)) mountEdgeNav();
         else unmountEdgeNav();
 
         if (st.asEnabled === false || !hit) return;
@@ -912,8 +914,9 @@
     try {
       chrome.storage.sync.get(Object.assign({}, AS_DEFAULTS, EDGE_DEFAULTS), (st) => {
         const hit = rulesHit(st.asRules, location.href);
+        const excluded = rulesHit(st.exRules, location.href);
         applyEdgeStyle(st);
-        if (st.edgeEnabled !== false && (st.edgeOnAll || hit)) mountEdgeNav();
+        if (st.edgeEnabled !== false && !excluded && (st.edgeOnAll || hit)) mountEdgeNav();
         else unmountEdgeNav();
       });
     } catch (e) { /* ignore */ }
@@ -960,7 +963,7 @@
         if (changes.edgeEnabled.newValue === false) unmountEdgeNav();
         else updateEdgeNav();
       }
-      if ('edgeOnAll' in changes || 'asRules' in changes) updateEdgeNav();
+      if ('edgeOnAll' in changes || 'asRules' in changes || 'exRules' in changes) updateEdgeNav();
 
       if ('edgeOpacity' in changes) {
         edgeCfg.edgeOpacity = changes.edgeOpacity.newValue;
@@ -1013,7 +1016,7 @@
         stopAutoScroll();
         reply({ ok: true });
       } else if (msg.type === 'maf-edge-show') {
-        mountEdgeNav();
+        updateEdgeNav();
         reply({ ok: !!edgeEl });
       } else if (msg.type === 'maf-edge-hide') {
         unmountEdgeNav();

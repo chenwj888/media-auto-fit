@@ -1,4 +1,4 @@
-/* 媒体自适应缩放 —— 设置面板逻辑  v1.3.0 */
+/* 媒体自适应缩放 —— 设置面板逻辑  v1.11.0 */
 
 const DEFAULTS = {
   enabled: true,
@@ -14,7 +14,8 @@ const AS_DEFAULTS = {
 
 const EDGE_DEFAULTS = {
   edgeEnabled: true,
-  edgeOnAll: true
+  edgeOnAll: true,
+  exRules: []
 };
 
 const el = {
@@ -33,6 +34,7 @@ const el = {
   edgeDesc: document.getElementById('edgeDesc'),
   edgeShow: document.getElementById('edgeShow'),
   edgeHide: document.getElementById('edgeHide'),
+  excludeSite: document.getElementById('excludeSite'),
   edgeStyle: document.getElementById('edgeStyle'),
   reset: document.getElementById('reset'),
   statusText: document.getElementById('statusText'),
@@ -71,7 +73,8 @@ function render() {
   el.asDesc.textContent = n === 0 ? '暂无规则，点下方按钮添加' : `已保存 ${n} 条规则`;
 
   el.edgeEnabled.checked = edge.edgeEnabled !== false;
-  el.edgeDesc.textContent = (edge.edgeOnAll ? '所有网页' : '仅规则页') + ' · 右下角十字，Alt 拖动可移位';
+  const nEx = (edge.exRules || []).length;
+  el.edgeDesc.textContent = (edge.edgeOnAll ? '所有网页' : '仅规则页') + ' · 右下角网格，Alt 拖动可移位' + (nEx ? ` · 已排除 ${nEx} 个站点` : '');
 }
 
 function toast(msg) {
@@ -172,6 +175,7 @@ async function init() {
   as.asRules = Array.isArray(stored.asRules) ? stored.asRules : [];
   edge.edgeEnabled = stored.edgeEnabled !== false;
   edge.edgeOnAll = stored.edgeOnAll !== false;
+  edge.exRules = Array.isArray(stored.exRules) ? stored.exRules : [];
   render();
 
   activeTab = await getActiveTab();
@@ -258,12 +262,30 @@ el.edgeEnabled.addEventListener('change', () => {
 
 el.edgeShow.addEventListener('click', async () => {
   const r = await send({ type: 'maf-edge-show' });
-  toast(r && r.ok ? '已在当前页显示 4 个箭头' : '当前页面无法显示');
+  toast(r && r.ok ? '已在当前页显示箭头' : '当前页面无法显示');
 });
 
 el.edgeHide.addEventListener('click', async () => {
   await send({ type: 'maf-edge-hide' });
   toast('已移除当前页箭头');
+});
+
+el.excludeSite.addEventListener('click', () => {
+  const url = activeTab && activeTab.url;
+  const pattern = url ? sitePatternOf(url) : null;
+  if (!pattern) {
+    toast('当前页面无法排除（仅支持 http/https 网站）');
+    return;
+  }
+  const rules = (edge.exRules || []).slice();
+  if (rules.some((r) => r && r.p === pattern)) {
+    toast('该站点已在排除名单中');
+    return;
+  }
+  rules.push({ p: pattern, on: true });
+  saveEdge({ exRules: rules });
+  send({ type: 'maf-edge-hide' });
+  toast('已排除此站点，箭头不再显示（自动滚到底不受影响）');
 });
 
 el.edgeStyle.addEventListener('click', () => {

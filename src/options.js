@@ -1,8 +1,8 @@
-/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.10.0 */
+/* 自动滚动规则 + 边缘按钮 —— 设置页逻辑  v1.11.0 */
 
 const AS_DEFAULTS = { asEnabled: true, asRules: [] };
 
-const EDGE_MARGIN = 16;   // 与右下角的距离
+const EDGE_MARGIN = 54;   // 与右下角的距离（16px 基础 + 约 1cm ≈ 38px）
 const EDGE_GAP = 10;      // 按钮之间的间隙
 
 const DEFAULT_COLORS = {
@@ -28,6 +28,7 @@ const DEFAULT_SHOW = {
 const EDGE_DEFAULTS = {
   edgeEnabled: true,
   edgeOnAll: true,
+  exRules: [],
   edgeOpacity: 0.7,
   edgeSize: 42,
   edgeSnap: true,
@@ -95,7 +96,11 @@ const el = {
   ruleList: document.getElementById('ruleList'),
   emptyBox: document.getElementById('emptyBox'),
   count: document.getElementById('count'),
-  clearBtn: document.getElementById('clearBtn')
+  clearBtn: document.getElementById('clearBtn'),
+  exList: document.getElementById('exList'),
+  exEmpty: document.getElementById('exEmpty'),
+  exCount: document.getElementById('exCount'),
+  exClearBtn: document.getElementById('exClearBtn')
 };
 
 let state = {
@@ -103,6 +108,7 @@ let state = {
   asRules: [],
   edgeEnabled: true,
   edgeOnAll: true,
+  exRules: [],
   edgeOpacity: 0.7,
   edgeSize: 42,
   edgeSnap: true,
@@ -120,6 +126,7 @@ async function load() {
   state.asRules = Array.isArray(stored.asRules) ? stored.asRules : [];
   state.edgeEnabled = stored.edgeEnabled !== false;
   state.edgeOnAll = stored.edgeOnAll === true;
+  state.exRules = Array.isArray(stored.exRules) ? stored.exRules : [];
   state.edgeOpacity = typeof stored.edgeOpacity === 'number' ? stored.edgeOpacity : 0.7;
   state.edgeColors = Object.assign({}, DEFAULT_COLORS, stored.edgeColors || {});
   state.edgeSize = typeof stored.edgeSize === 'number' ? stored.edgeSize : 42;
@@ -138,6 +145,7 @@ function persist() {
     asRules: state.asRules,
     edgeEnabled: state.edgeEnabled,
     edgeOnAll: state.edgeOnAll,
+    exRules: state.exRules,
     edgeOpacity: state.edgeOpacity,
     edgeSize: state.edgeSize,
     edgeSnap: state.edgeSnap,
@@ -202,10 +210,15 @@ function render() {
   el.edgeOpacity.value = Math.round(state.edgeOpacity * 100);
   paintRange();
 
-  el.count.textContent = state.asRules.length + ' 条';
+  renderRuleList(el.ruleList, el.emptyBox, el.count, state.asRules, 'asRules');
+  renderRuleList(el.exList, el.exEmpty, el.exCount, state.exRules, 'exRules');
+}
 
-  el.ruleList.innerHTML = '';
-  state.asRules.forEach((rule, index) => {
+/* 通用规则列表：通配 / 删除 / 开关，自动滚动规则与箭头排除名单共用 */
+function renderRuleList(container, empty, count, rules, key) {
+  count.textContent = rules.length + ' 条';
+  container.innerHTML = '';
+  rules.forEach((rule, index) => {
     const li = document.createElement('li');
     li.className = 'rule-item' + (rule.on === false ? ' off' : '');
 
@@ -219,7 +232,7 @@ function render() {
     cb.type = 'checkbox';
     cb.checked = rule.on !== false;
     cb.addEventListener('change', () => {
-      state.asRules[index].on = cb.checked;
+      state[key][index].on = cb.checked;
       persist();
       render();
     });
@@ -231,17 +244,17 @@ function render() {
     del.type = 'button';
     del.textContent = '删除';
     del.addEventListener('click', () => {
-      state.asRules.splice(index, 1);
+      state[key].splice(index, 1);
       persist();
       render();
       message('已删除', true);
     });
 
     li.append(pattern, sw, del);
-    el.ruleList.appendChild(li);
+    container.appendChild(li);
   });
 
-  el.emptyBox.classList.toggle('hide', state.asRules.length > 0);
+  empty.classList.toggle('hide', rules.length > 0);
 }
 
 /* ---------- 添加规则 ---------- */
@@ -441,6 +454,18 @@ el.clearBtn.addEventListener('click', () => {
   persist();
   render();
   message('已清空', true);
+});
+
+el.exClearBtn.addEventListener('click', () => {
+  if (!state.exRules.length) {
+    message('排除名单已经是空的', true);
+    return;
+  }
+  if (!confirm('确定清空全部 ' + state.exRules.length + ' 个排除站点？')) return;
+  state.exRules = [];
+  persist();
+  render();
+  message('排除名单已清空', true);
 });
 
 load();
